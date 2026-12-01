@@ -1,7 +1,7 @@
 import { instant } from '@next/playwright'
 import { expect, test } from '@playwright/test'
 
-import { observePrefetchedShell } from './helpers/prefetchedShell'
+import { observePrefetchedShell, waitForPrefetchedShellScripts } from './helpers/prefetchedShell'
 
 /**
  * Instant-navigation guards for the public content flows (issue #191).
@@ -15,58 +15,53 @@ import { observePrefetchedShell } from './helpers/prefetchedShell'
  * instant-nav.rig.md). Test user: anonymous public visitor.
  */
 
-const SHELL = {
-  placeDetail: '[data-testid="place-detail-back-link"]',
-  articleDetail: '[data-testid="article-detail-back-link"]',
-  productDetail: '[data-testid="product-detail-back-link"]',
-  placesList: '[data-testid="places-list-title"]',
-} as const
-
 const listToDetailFlows = [
   {
     name: 'places',
     listPath: '/places',
+    detailPath: '/places/place-fixture-1',
     fixtureCard: 'Lugar Fixture Uno',
     triggerLink: 'Ver ficha',
-    shell: SHELL.placeDetail,
+    shellTestId: 'place-detail-back-link',
     deferredTitle: 'place-detail-title',
-    urlPattern: /\/places\/place-fixture-1/,
   },
   {
     name: 'articles',
     listPath: '/articles',
+    detailPath: '/articles/articulo-fixture-1',
     fixtureCard: 'Articulo Fixture Uno',
     triggerLink: 'Read article',
-    shell: SHELL.articleDetail,
+    shellTestId: 'article-detail-back-link',
     deferredTitle: 'article-detail-title',
-    urlPattern: /\/articles\/articulo-fixture-1/,
   },
   {
     name: 'products',
     listPath: '/products',
+    detailPath: '/products/producto-fixture-1',
     fixtureCard: 'Producto Fixture Uno',
     triggerLink: 'View product',
-    shell: SHELL.productDetail,
+    shellTestId: 'product-detail-back-link',
     deferredTitle: 'product-detail-title',
-    urlPattern: /\/products\/producto-fixture-1/,
   },
 ] as const
 
 for (const flow of listToDetailFlows) {
   test(`${flow.name} list → detail commits its shell instantly`, async ({ page }) => {
-    await page.goto(flow.listPath)
-
     const fixtureCard = page.locator('[data-slot="card"]').filter({ hasText: flow.fixtureCard })
     const trigger = fixtureCard.getByRole('link', { name: flow.triggerLink })
-    await expect(trigger).toBeVisible({ timeout: 20_000 })
+
+    await Promise.all([
+      waitForPrefetchedShellScripts(page, flow.detailPath, flow.shellTestId),
+      page.goto(flow.listPath).then(() => trigger.hover()),
+    ])
 
     await instant(page, async () => {
       await trigger.click()
-      await expect(page.locator(flow.shell)).toBeVisible()
+      await expect(page.getByTestId(flow.shellTestId)).toBeVisible()
     })
 
     await expect(page.getByTestId(flow.deferredTitle)).toBeVisible()
-    await expect(page).toHaveURL(flow.urlPattern)
+    await expect(page).toHaveURL(flow.detailPath)
   })
 }
 
@@ -78,7 +73,7 @@ test('home → Ver lugares CTA commits the places shell instantly', async ({ pag
 
   await instant(page, async () => {
     await trigger.click()
-    await expect(page.locator(SHELL.placesList)).toBeVisible()
+    await expect(page.getByTestId('places-list-title')).toBeVisible()
   })
 
   await expect(page.getByRole('link', { name: 'Ver ficha' }).first()).toBeVisible()

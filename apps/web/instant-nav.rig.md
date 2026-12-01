@@ -51,6 +51,9 @@ staff users and documents.
 
 - `instant-nav.e2e.spec.ts` uses `@next/playwright`'s `instant()` helper for each
   collection's list-to-detail link, the home CTAs, and desktop/mobile navigation.
+  List-to-detail tests bring the link into view and wait for its prefetched
+  shell and client scripts before taking the lock. A route-tree response or a
+  sibling slug's prefetch does not prove the selected detail is ready.
   The destination shell must be visible while the lock is held. Prerendered or
   cached content may appear immediately too; requiring it to remain hidden would
   reject successful prerendering.
