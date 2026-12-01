@@ -105,6 +105,7 @@ function PlaceResultCard({ index, place }: { index: number; place: PlaceMapItem 
             <Link
               className={cn(buttonVariants({ variant: 'link' }), 'font-extrabold')}
               href={`/places/${place.slug}`}
+              prefetch={true}
             >
               Ver ficha
             </Link>
