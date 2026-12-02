@@ -1,6 +1,6 @@
 services:
   payload:
-    image: node:26.13.1-trixie-slim
+    image: node:26.14.0-trixie-slim
     ports:
       - '3000:3000'
     volumes:
