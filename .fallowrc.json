@@ -37,8 +37,8 @@
     "enabled": true,
     "require": "complete",
     "projects": [
-      "apps/web/tsconfig.json",
-      "apps/web/tsconfig.tests.json"
+      "apps/web/tsconfig.fallow.json",
+      "apps/web/tsconfig.fallow.tests.json"
     ]
   },
   "rules": {
