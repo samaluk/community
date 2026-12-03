@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@payload-config": ["./src/payload.config.ts"],
+      "@community/web": ["./src/lib/verifyRoute.ts", "./src/lib/memberships.ts"]
+    }
+  }
+}

@@ -129,9 +129,15 @@ pnpm fallow fix --yes
 
 [`.fallowrc.json`](../.fallowrc.json) keeps project-specific policy and exceptions:
 
-- Type-aware analysis is enabled and required to be complete for
-  `apps/web/tsconfig.json` and `apps/web/tsconfig.tests.json`. `tsc` still owns
-  compiler correctness and Oxlint owns local typed lint rules.
+- Type-aware analysis requires complete evidence for the application and test
+  projects. `apps/web/tsconfig.fallow.json` and `apps/web/tsconfig.fallow.tests.json`
+  inherit the ordinary projects' file scope and compiler options. Their shared
+  paths config declares the Membership Verification API for Fallow's signature
+  coupling scan using its package-name mapping. The Next.js verification route
+  and the test suite both call `verifyRoute.ts` and `memberships.ts` through
+  their existing imports. TypeScript path maps replace inherited maps, so keep
+  the existing aliases in the shared config aligned with `apps/web/tsconfig.json`.
+  Next.js, Vitest, and `tsc` source checks use their ordinary project configs.
 - `audit.gate: all` blocks findings on changed code. The PR feedback job
   explicitly uses `new-only` and best-effort types; the full gate remains strict.
 - Private type leaks, stale suppressions, and missing suppression reasons are
