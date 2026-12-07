@@ -39,8 +39,8 @@ Before adding a test, ask:
 
 ## Landmines lint gate
 
-`pnpm lint:testing` runs five `landmines` rules as errors via
-`.oxlintrc.testing.json`. Both `pnpm check:lint` (CI) and the staged hk lint
+`vp run lint:testing` runs five `landmines` rules as errors via
+`.oxlintrc.testing.json`. Both `vp run check` (CI) and the staged hk lint
 steps include this gate. It intentionally does not use `.oxlintignore`, whose
 legacy exclusions hide tests from the core and Tailwind lint passes. The testing
 pass leaves unrelated built-in rules disabled; it does not change test behavior.

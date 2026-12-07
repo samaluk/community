@@ -33,8 +33,8 @@ The application runs as a single deployable unit combining the public web experi
 
 Node.js and pnpm versions are pinned in the root [`package.json`](package.json):
 
-- **Node.js**: `^24.19.0` (managed via [Corepack](https://nodejs.org/api/corepack.html) or your version manager)
-- **pnpm**: `11.24.0` (activated automatically via Corepack)
+- **mise** (activated in your shell) installs the pinned Node.js, pnpm, hk and pitchfork versions
+- **Vite+** is installed with the workspace dependencies. Use `pnpm exec vp` to run the pinned version.
 - **Docker & Docker Compose**: for running local PostgreSQL with PostGIS
 
 ## Quick Start
@@ -42,7 +42,8 @@ Node.js and pnpm versions are pinned in the root [`package.json`](package.json):
 ### 1. Install dependencies
 
 ```sh
-pnpm install
+mise install
+pnpm install --frozen-lockfile
 ```
 
 ### 2. Start local PostgreSQL with PostGIS
@@ -76,7 +77,7 @@ If you use Vercel for hosting, you can pull remote environment variables directl
 
 ```sh
 cd apps/web
-pnpm env:pull
+pnpm exec vp run env:pull
 cd ../..
 ```
 
@@ -85,20 +86,22 @@ cd ../..
 Apply Payload database migrations to initialize the schema:
 
 ```sh
-pnpm migrate
+pnpm exec vp run migrate
 ```
 
 For a completely fresh local database:
 
 ```sh
-pnpm --filter @community/web migrate:fresh
+pnpm exec vp run @community/web#migrate:fresh
 ```
 
 ### 5. Start the development server
 
 ```sh
-pnpm dev
+pitchfork start web
 ```
+
+Use `pnpm exec vp run dev` to run Next.js in the foreground or `pitchfork stop web` to stop the daemon.
 
 The application will be available at:
 - **Public Site**: [http://localhost:3000](http://localhost:3000)
@@ -111,7 +114,7 @@ All environment variables are validated at build and runtime via [`apps/web/src/
 | Variable | Required | Description |
 |---|---|---|
 | `POSTGRES_URL` | Yes | PostgreSQL connection URI (must support PostGIS). |
-| `TEST_POSTGRES_URL` | Optional | Dedicated database URI for isolated integration tests (`pnpm test:int`). |
+| `TEST_POSTGRES_URL` | Optional | Dedicated database URI for isolated integration tests (`pnpm exec vp run test:int`). |
 | `PAYLOAD_SECRET` | Yes | Secret key used by Payload CMS for auth encryption and HMAC member hashing. |
 | `PREVIEW_SECRET` | Yes | Secret token for Next.js draft mode and CMS live preview. |
 | `NEXT_PUBLIC_SERVER_URL` | Yes | Public canonical base URL (e.g. `http://localhost:3000`). |
@@ -128,7 +131,7 @@ For production deployments, administrative users can also be provisioned via CLI
 
 ```sh
 cd apps/web
-CMS_USER_EMAIL=admin@example.com CMS_USER_PASSWORD=your-secure-password pnpm create:prod-user
+CMS_USER_EMAIL=admin@example.com CMS_USER_PASSWORD=your-secure-password pnpm exec vp run create:prod-user
 cd ../..
 ```
 *(Requires `.env.production.local` configured with production database credentials).*
@@ -161,10 +164,11 @@ In Payload Admin, navigate to **Globals > Site Settings** to configure your orga
 ### Testing
 
 ```sh
-pnpm test:unit        # Vitest unit test suite
-pnpm test:int         # Vitest integration test suite (requires TEST_POSTGRES_URL)
-pnpm test:e2e         # Playwright end-to-end test suite
-pnpm test:coverage    # Unit test suite with v8 coverage report
+pnpm exec vp run test:unit         # Vitest unit test suite
+pnpm exec vp run test:int          # Vitest integration test suite (requires TEST_POSTGRES_URL)
+pnpm exec vp run test:e2e          # Playwright end-to-end test suite
+pnpm exec vp run test:e2e:instant  # Playwright suite for a build with EXPOSE_TESTING_API=1
+pnpm exec vp run test:coverage     # Unit test suite with v8 coverage report
 ```
 
 Follow [`docs/agents/testing-principles.md`](docs/agents/testing-principles.md) when writing and updating tests.
@@ -172,10 +176,9 @@ Follow [`docs/agents/testing-principles.md`](docs/agents/testing-principles.md) 
 ### Linting & Formatting
 
 ```sh
-pnpm typecheck        # TypeScript compilation check (tsc --noEmit)
-pnpm oxlint           # Oxlint static code linter
-pnpm format:check     # oxfmt formatting validation
-pnpm format           # Auto-format files with oxfmt
+pnpm exec vp run check       # Format, lint (including Tailwind and Landmines), and typecheck
+pnpm exec vp run check:lint  # All lint passes
+pnpm exec vp run format      # Auto-format the web workspace
 ```
 
 ### Fallow Quality Gate
@@ -183,28 +186,22 @@ pnpm format           # Auto-format files with oxfmt
 The repository runs strict quality gates with [Fallow](docs/fallow.md):
 
 ```sh
-pnpm test:coverage    # Fresh coverage for exact CRAP scoring
-pnpm fallow:ci        # Strict changed-code audit plus combined full-repository scan
+pnpm exec vp run test:coverage  # Fresh coverage for exact CRAP scoring
+pnpm exec vp run fallow:ci      # Strict changed-code audit plus combined full-repository scan
 ```
 
 ### Git Hooks
 
-Local verification hooks are managed by [hk](https://hk.jdx.dev/) **2.0.1 or newer**.
-When upgrading from v1, upgrade the binary first (`brew upgrade hk`, or update
-the hk pin in your mise configuration, including `.mise.local.toml` if present,
-to `2.0.1` and run `mise install`), then rerun setup to refresh the hook launchers:
+Install the repository's [hk](https://hk.jdx.dev/) hooks with mise:
 
 ```sh
-# Set up or refresh hooks (validates the hk version and config first)
-bash scripts/setup-hk.sh
+mise run setup-hooks
+hk check --all
 ```
 
-For mise-managed tools, run setup with `HK_MISE=1` so Git hooks run through mise.
-See the [hk v2 upgrade guide](https://hk.jdx.dev/migration-v2) for changes to any
-personal hk configuration.
-
-- **Pre-commit**: Checks staged files with oxlint and oxfmt, then runs repo-wide typechecking, unit tests, and Fallow checks.
-- **Pre-push**: Verifies environment, typechecks, builds, generates test coverage, and executes the full Fallow CI gate.
+- **Pre-commit** checks and fixes staged files with Vite+, then runs whole-project typechecking, unit tests, React Doctor, and staged Fallow checks.
+- **Commit-msg** checks Conventional Commits.
+- **Pre-push** verifies the environment, typechecks, builds, checks React Doctor, and runs the full Fallow gate with fresh coverage.
 - **Manual fixes**: `hk fix` leaves fixes unstaged for review; use `hk fix --stage` to stage them. Pre-commit still automatically stages its fixes.
 
 ## Core Platform vs. Operator Separation

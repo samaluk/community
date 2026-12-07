@@ -15,22 +15,23 @@ duplication needs a documented, content-and-count-specific exception.
 
 | Surface | Command | Scope |
 |---|---|---|
-| pre-commit | `pnpm exec fallow audit --staged --quiet`, separate `pnpm fallow:staged:branch` and `pnpm fallow:health:staged` | Strict index-snapshot audit, branch-relative audit, and staged-hunk health check |
-| pre-push / `hk check` | `pnpm test:coverage && pnpm fallow:ci` | Strict changed-code audit plus full repository analysis using fresh coverage |
-| CI — `Test with coverage` | `pnpm test:coverage` | Unit suite; produces the shared coverage artifact |
-| CI — `Fallow gate` | `pnpm fallow:ci` | Same covered gate as local checks |
+| pre-commit | `vp run fallow:staged`, separate `vp run fallow:staged:branch` and `vp run fallow:health:staged` | Strict index-snapshot audit, branch-relative audit, and staged-hunk health check |
+| pre-push / `hk check` | `vp run test:coverage && vp run fallow:ci` | Strict changed-code audit plus full repository analysis using fresh coverage |
+| CI — `Test with coverage` | `vp run test:coverage` | Unit suite; produces the shared coverage artifact |
+| CI — `Fallow gate` | `vp run fallow:ci` | Same covered gate as local checks |
 | CI — `Fallow PR review` | Official Action, `audit`, `gate: new-only` | Sticky summary, Check Run, and inline feedback, independent of the full gate |
 
 `hk` is the only hook manager. CI runs on pull requests; job names match the
 required checks on `master`.
 
-The native `audit --staged` command analyzes the index snapshot, not unstaged
-working-tree content, and includes staged new files. `--quiet` keeps actionable
-findings visible. The separate health script forces canonical `a/` and `b/` diff
+The staged script materializes the Git index in a temporary worktree, installs
+the staged lockfile from the local pnpm store, and audits against `HEAD`. It
+includes staged new files and ignores unstaged edits. The separate health
+script forces canonical `a/` and `b/` diff
 headers and disables external diff drivers so Git preferences cannot silently
 empty its staged-hunk scope.
 The separate branch-relative audit retains the previous `--diff-stdin` check:
-native `--staged` compares only with `HEAD` and can miss an unused dependency
+the staged audit compares only with `HEAD` and can miss an unused dependency
 whose manifest declaration was added in an earlier branch commit. The old
 branch-relative check must remain mandatory alongside the native command.
 Audit exempts test-file complexity even with `gate: all`; standalone health
@@ -39,10 +40,12 @@ and exclusions. During pre-commit, `hk` stashes unstaged work before all staged 
 Running the health script directly analyzes the current working tree scoped to
 staged hunks; run it through `hk run pre-commit` for index-only isolation.
 
-Fallow links workspace `node_modules` into audit snapshots, so pnpm's isolated
-workspace dependencies resolve without publicly hoisting `vitest`. Complete
+Fallow 3.52 links the checkout dependencies into native staged snapshots, but
+its package manifest reader rejects those links outside the snapshot. An
+install inside the staged worktree provides the Payload GraphQL peer metadata
+and complete type evidence. Complete
 type-aware analysis remains required for both projects, including the real
-`vitest/globals` types, alongside the unchanged real typecheck, branch audit,
+`vite-plus/test/globals` types, alongside the unchanged real typecheck, branch audit,
 and staged health gates. Verify both staged and branch snapshots when upgrading;
 never disable type completeness or remove test globals to make the audit pass.
 
@@ -81,16 +84,16 @@ Fallow upgrade, rerun the installer and commit its refreshed pointers.
 ## Commands
 
 ```bash
-pnpm test:coverage          # Generate coverage/coverage-final.json first
-pnpm fallow:ci              # Alias of fallow:full, used by hooks and CI
-pnpm fallow:full            # Changed-code audit, then combined full scan
-pnpm fallow:staged          # Native index-snapshot audit; no coverage required
-pnpm fallow:staged:branch   # Retained branch-relative staged audit
-pnpm fallow:health:staged   # Separate strict health check of staged hunks
+vp run test:coverage          # Generate coverage/coverage-final.json first
+vp run fallow:ci              # Alias of fallow:full, used by hooks and CI
+vp run fallow:full            # Changed-code audit, then combined full scan
+vp run fallow:staged          # Native index-snapshot audit; no coverage required
+vp run fallow:staged:branch   # Retained branch-relative staged audit
+vp run fallow:health:staged   # Separate strict health check of staged hunks
 hk run pre-commit          # All staged gates, with unstaged changes stashed by hk
-pnpm fallow:dead-code       # Strict standalone dead-code analysis
-pnpm fallow:dupes           # Standalone duplication analysis
-pnpm fallow:health          # Standalone coverage-aware health analysis
+vp run fallow:dead-code       # Strict standalone dead-code analysis
+vp run fallow:dupes           # Standalone duplication analysis
+vp run fallow:health          # Standalone coverage-aware health analysis
 ```
 
 The full gate uses Fallow's native combined command instead of running the
@@ -137,7 +140,7 @@ pnpm fallow fix --yes
   and the test suite both call `verifyRoute.ts` and `memberships.ts` through
   their existing imports. TypeScript path maps replace inherited maps, so keep
   the existing aliases in the shared config aligned with `apps/web/tsconfig.json`.
-  Next.js, Vitest, and `tsc` source checks use their ordinary project configs.
+  Next.js, `vp test`, and `tsc` use their ordinary project configs.
 - `audit.gate: all` blocks findings on changed code. The PR feedback job
   explicitly uses `new-only` and best-effort types; the full gate remains strict.
 - Private type leaks, stale suppressions, and missing suppression reasons are
@@ -236,8 +239,8 @@ identify the upgrade range, without adding release-specific claims to this guide
    before replacing an exception. Never copy replacement keys blindly, add a
    blanket source exclusion, raise thresholds, or baseline findings just to
    make the update pass. Keep complete type-aware analysis mandatory.
-5. Generate fresh coverage and run `pnpm fallow:ci`, the standalone analyses,
-   and a representative staged change through `fallow audit --staged --quiet`.
+5. Generate fresh coverage and run `vp run fallow:ci`, the standalone analyses,
+   and a representative staged change through `vp run fallow:staged`.
    Verify added lines reach the staged audit, an intentionally unused staged
    file fails, an over-threshold staged test/helper fails, and pre-commit checks
    the index with unstaged work stashed.

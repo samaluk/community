@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { createLocalReq, getPayload, type Payload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test'
 
 import config from '@/payload.config'
 import { createPayloadPlacesAdapter } from '@/lib/placesBrowsing'

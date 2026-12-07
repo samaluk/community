@@ -9,7 +9,7 @@ fi
 cd "$root"
 
 if ! command -v hk >/dev/null 2>&1; then
-  echo "setup-hk: hk not found — install hk 2.0.1+ first: brew install hk (or: cargo install hk)" >&2
+  echo "setup-hk: hk not found — run mise install to install the pinned version" >&2
   exit 1
 fi
 
@@ -24,14 +24,9 @@ hk validate
 git config --local --fixed-value --unset-all include.path '../.githooks/mbqb.config' 2>/dev/null || true
 git config --local --fixed-value --unset-all include.path '../.githooks/community.config' 2>/dev/null || true
 
-# One-time per-repo hook install (Git 2.54+ writes config-based hooks).
-# Prefer the one-time global alternative: hk install --global (silent no-op in
-# repos without an hk.pkl, so new clones of this repo just work).
-hk install
+# Use mise for the tools even when Git runs outside an activated shell.
+hk install --mise
 
-echo "Installed hooks:"
-git hook list pre-commit
-git hook list pre-push
-echo "Done. pre-commit auto-fixes oxlint/oxfmt on staged files, then runs typecheck, fallow gates, unit tests."
-echo "Done. pre-push runs typecheck and a local build (needs apps/web/.env.local: cd apps/web && pnpm env:pull)."
-echo "Full fast suite on demand: hk check (add --all for every tracked file); autofix with hk fix (unstaged unless --stage is passed)."
+echo "Pre-commit fixes staged files with Vite+, then runs typecheck, Fallow, React Doctor and unit tests."
+echo "Pre-push runs typecheck, React Doctor, a local build and the covered Fallow gate."
+echo "Full verification: hk check --all. Staged fixes: hk fix --stage."

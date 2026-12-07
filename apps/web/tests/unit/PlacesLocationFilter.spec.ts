@@ -1,6 +1,6 @@
 import { act, cleanup, render } from '@testing-library/react'
 import * as React from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import { PlacesLocationFilter } from '@/app/(frontend)/places/PlacesLocationFilter'
 import type { StoredUserGeo } from '@/lib/placesUserGeo'

@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vite-plus/test'
 import { notFound, redirect } from 'next/navigation'
 
 import { getPayloadDocBySlug, payloadDocMetadata } from '@/lib/payloadBySlug'
