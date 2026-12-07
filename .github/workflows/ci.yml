@@ -31,12 +31,6 @@ jobs:
 
       - uses: ./.github/actions/setup-toolchain
 
-      - name: Lint
-        run: pnpm run check:lint
-
-      - name: Format check
-        run: pnpm format:check
-
       # `tsc --noEmit` compiles against Next.js's generated route types in
       # `.next/types`. Discard any stale generated types so typecheck always
       # runs against real source, not leftover build artefacts.
@@ -44,8 +38,8 @@ jobs:
         run: rm -rf apps/web/.next/types apps/web/.next/dev
         working-directory: .
 
-      - name: Typecheck
-        run: pnpm typecheck
+      - name: Lint, typecheck and check formatting
+        run: pnpm exec vp run check
 
   build-and-integration:
     name: Build, integration, and E2E tests
@@ -98,7 +92,7 @@ jobs:
         background: true
         timeout-minutes: 5
         working-directory: apps/web
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec vp run test:e2e:install
 
       - name: Allocate app port
         shell: bash
@@ -112,29 +106,29 @@ jobs:
 
       - name: Migrate and seed E2E fixtures
         working-directory: apps/web
-        run: pnpm migrate && pnpm push:schema && pnpm exec tsx scripts/seed-e2e-fixtures.ts
+        run: pnpm exec vp run test:e2e:seed
         env:
           NODE_ENV: production
 
       - name: Build normal production target
         working-directory: apps/web
-        run: pnpm build:next
+        run: pnpm exec vp run build:next
         env:
           NODE_ENV: production
 
       - name: Integration tests
-        run: pnpm test:int
+        run: pnpm exec vp run test:int
 
       - wait: browsers
 
       - name: E2E tests
         timeout-minutes: 5
         working-directory: apps/web
-        run: pnpm test:e2e
+        run: pnpm exec vp run test:e2e
 
       - name: Build instant-navigation test target
         working-directory: apps/web
-        run: pnpm build:next
+        run: pnpm exec vp run build:next
         env:
           NODE_ENV: production
           # The instant project needs Next's testing API. Never enable this
@@ -144,7 +138,7 @@ jobs:
       - name: Instant-navigation E2E tests
         timeout-minutes: 5
         working-directory: apps/web
-        run: pnpm test:e2e:instant
+        run: pnpm exec vp run test:e2e:instant
         env:
           EXPOSE_TESTING_API: 1
 

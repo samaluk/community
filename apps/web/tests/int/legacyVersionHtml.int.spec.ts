@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { postgresAdapter, sql } from '@payloadcms/db-postgres'
 import { buildConfig, getPayload } from 'payload'
-import { expect, it } from 'vitest'
+import { expect, it } from 'vite-plus/test'
 
 import {
   legacyVersionHtmlCollections,

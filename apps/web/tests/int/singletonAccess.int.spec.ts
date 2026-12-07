@@ -2,7 +2,7 @@
 
 import { BasePayload, type Payload } from 'payload'
 import { formatAdminURL } from 'payload/shared'
-import { expect, it } from 'vitest'
+import { expect, it } from 'vite-plus/test'
 import { getGlobalViewRedirect } from '../../node_modules/@payloadcms/plugin-multi-tenant/dist/utilities/getGlobalViewRedirect.js'
 
 import config from '@/payload.config'

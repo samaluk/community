@@ -5,7 +5,7 @@
 The version-matched Next.js agent-rules block lives in `apps/web/AGENTS.md`,
 next to the `next` package it references (`node_modules/next/dist/docs/` does not
 resolve from the repo root in this monorepo). `next dev` writes and refreshes
-that block, so run `pnpm dev` once after a Next.js upgrade to update it. Read
+that block, so run `vp run dev` once after a Next.js upgrade to update it. Read
 `apps/web/AGENTS.md` before writing code in `apps/web`.
 
 ## Agent skills
@@ -28,7 +28,7 @@ Use a single-context layout with root `CONTEXT.md` and `docs/adr/`. See `docs/ag
 
 ### Linting
 
-After making UI changes, run `pnpm check:lint` and fix all errors. Design-system
+After making UI changes, run `vp run check:lint` and fix all errors. Design-system
 contracts live in `.oxlintrc.tailwind.json` (`shadcn/*` rules).
 
 ### Fallow

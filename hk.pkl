@@ -1,6 +1,6 @@
-amends "package://github.com/jdx/hk/releases/download/v2.0.1/hk@2.0.1#/Config.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Config.pkl"
 
-min_hk_version = "2.0.1"
+min_hk_version = "2.15.0"
 
 default_branch = "master"
 
@@ -15,45 +15,46 @@ local web_sources = List(
   "apps/web/**/*.js",
   "apps/web/**/*.jsx",
   "apps/web/**/*.mjs",
+  "apps/web/**/*.mts",
   "apps/web/**/*.cjs",
 )
 
 local fixers = new Mapping<String, Step> {
   // exclusive = true serializes the mutating fixers (definition order:
-  // oxlint → oxlint-tailwind → oxfmt). v2 file locks prevent overlapping
+  // core lint → testing lint → Tailwind lint → format). v2 file locks prevent overlapping
   // writes; exclusivity also preserves this order before repo-wide gates.
-  ["oxlint"] {
+  ["lint-core"] {
     glob = web_sources
     exclusive = true
-    // `--no-error-on-unmatched-pattern`: --ignore-path can filter out every
+    // `--no-error-on-unmatched-pattern`: the lint config can filter out every
     // staged file (e.g. a commit touching only vendored ui/** components);
     // oxlint would otherwise exit 1 with "No files found to lint".
-    check = "pnpm exec oxlint {{files}} --ignore-path .oxlintignore --no-error-on-unmatched-pattern"
-    fix = "pnpm exec oxlint --fix {{files}} --ignore-path .oxlintignore --no-error-on-unmatched-pattern"
+    check = "pnpm exec vp lint {{files}} --no-error-on-unmatched-pattern"
+    fix = "pnpm exec vp lint --fix {{files}} --no-error-on-unmatched-pattern"
     output_summary = "combined"
   }
-  ["oxlint-testing"] {
+  ["lint-testing"] {
     glob = web_sources
     exclusive = true
-    check = "pnpm exec oxlint {{files}} --config .oxlintrc.testing.json --no-error-on-unmatched-pattern"
-    fix = "pnpm exec oxlint {{files}} --config .oxlintrc.testing.json --no-error-on-unmatched-pattern"
+    check = "pnpm exec vp lint {{files}} --config .oxlintrc.testing.json --no-error-on-unmatched-pattern"
+    fix = "pnpm exec vp lint {{files}} --config .oxlintrc.testing.json --no-error-on-unmatched-pattern"
     output_summary = "combined"
   }
-  ["oxlint-tailwind"] {
+  ["lint-tailwind"] {
     glob = web_sources
     exclusive = true
-    check = "pnpm exec oxlint {{files}} --config .oxlintrc.tailwind.json --ignore-path .oxlintignore --no-error-on-unmatched-pattern"
-    fix = "pnpm exec oxlint --fix {{files}} --config .oxlintrc.tailwind.json --ignore-path .oxlintignore --no-error-on-unmatched-pattern"
+    check = "pnpm exec vp lint {{files}} --config .oxlintrc.tailwind.json --ignore-path .oxlintignore --no-error-on-unmatched-pattern"
+    fix = "pnpm exec vp lint --fix {{files}} --config .oxlintrc.tailwind.json --ignore-path .oxlintignore --no-error-on-unmatched-pattern"
     output_summary = "combined"
   }
-  ["oxfmt"] {
+  ["format"] {
     glob = web_sources
     exclusive = true
     // `--no-error-on-unmatched-pattern`: oxfmt's own ignorePatterns can
     // exclude every staged file (vendored ui/**, migrations/**); oxfmt would
     // otherwise exit non-zero with "Expected at least one target file".
-    check = "pnpm exec oxfmt --check {{files}} --no-error-on-unmatched-pattern"
-    fix = "pnpm exec oxfmt --write {{files}} --no-error-on-unmatched-pattern"
+    check = "pnpm exec vp fmt --check {{files}} --no-error-on-unmatched-pattern"
+    fix = "pnpm exec vp fmt --write {{files}} --no-error-on-unmatched-pattern"
     output_summary = "combined"
   }
 }
@@ -62,22 +63,22 @@ local fixers = new Mapping<String, Step> {
 // just staged files, so they cannot be file-scoped.
 local repo_checks = new Mapping<String, Step> {
   ["typecheck"] {
-    check = "pnpm typecheck"
+    check = "pnpm exec vp run typecheck"
   }
   // Strict staged gate: audit (--gate all) plus diff-scoped health, because
   // audit exempts test-file complexity even with --gate all.
   // There is no pre-existing backlog to grandfather (see issue #264).
   ["fallow"] {
-    check = "pnpm exec fallow audit --staged --quiet"
+    check = "pnpm exec vp run fallow:staged"
   }
   ["fallow-branch-audit"] {
-    check = "pnpm fallow:staged:branch"
+    check = "pnpm exec vp run fallow:staged:branch"
   }
   ["fallow-health"] {
-    check = "pnpm fallow:health:staged"
+    check = "pnpm exec vp run fallow:health:staged"
   }
   ["test"] {
-    check = "pnpm --filter @community/web test"
+    check = "pnpm exec vp run test:unit"
   }
 }
 
@@ -96,8 +97,20 @@ hooks {
         steps {
           ...repo_checks
           ["react-doctor"] {
-            check = "pnpm react-doctor:staged"
+            check = "pnpm exec vp run react-doctor:staged"
           }
+        }
+      }
+    }
+  }
+  ["commit-msg"] {
+    steps {
+      ["conventional-commit"] {
+        check = new CommandSpec {
+          command = new Command {
+            argv = List("hk", "util", "check-conventional-commit", "{{commit_msg_file}}")
+          }
+          effect = "read"
         }
       }
     }
@@ -107,11 +120,11 @@ hooks {
       ["check-env"] {
         dir = "apps/web"
         check = #"""
-          test -f .env.local || { echo "pre-push: missing apps/web/.env.local — run: cd apps/web && pnpm env:pull" >&2; exit 1; }
+          test -f .env.local || { echo "pre-push: missing apps/web/.env.local — run: cd apps/web && pnpm exec vp run env:pull" >&2; exit 1; }
           """#
       }
       ["typecheck"] {
-        check = "pnpm typecheck"
+        check = "pnpm exec vp run typecheck"
       }
       // Refresh the local master ref so --scope changed diffs against a
       // current origin/master (never fails the push; offline-tolerant).
@@ -123,11 +136,11 @@ hooks {
       // matching CI's scope. doctor.config.json sets blocking = "warning".
       ["react-doctor"] {
         depends = List("fetch")
-        check = "pnpm react-doctor:changed"
+        check = "pnpm exec vp run react-doctor:changed"
       }
       ["build"] {
         dir = "apps/web"
-        check = "pnpm run build"
+        check = "pnpm exec vp run build"
         output_summary = "combined"
       }
       // Strict full-repository gate: refresh the local master ref first so
@@ -136,7 +149,7 @@ hooks {
       // Full scope, because there is no backlog to grandfather (#264).
       ["fallow"] {
         depends = List("fetch")
-        check = "pnpm test:coverage && pnpm fallow:ci"
+        check = "pnpm exec vp run test:coverage && pnpm exec vp run fallow:ci"
         output_summary = "combined"
       }
     }
@@ -147,16 +160,16 @@ hooks {
   // React Doctor and Fallow here are the
   // manual deep checks: full-tree scans (the hook variants are scoped — see
   // above). fallow:ci (the canonical full-scan alias) expects coverage from a
-  // prior `pnpm test:coverage`.
+  // prior `vp run test:coverage`.
   ["check"] {
     steps {
       ...fixers
       ...repo_checks
       ["react-doctor"] {
-        check = "pnpm react-doctor:full"
+        check = "pnpm exec vp run react-doctor:full"
       }
       ["fallow-full"] {
-        check = "pnpm test:coverage && pnpm fallow:ci"
+        check = "pnpm exec vp run test:coverage && pnpm exec vp run fallow:ci"
         output_summary = "combined"
       }
     }

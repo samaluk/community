@@ -4,7 +4,8 @@
     "config:recommended",
     ":enableVulnerabilityAlerts",
     ":disableRateLimiting",
-    "helpers:pinGitHubActionDigests"
+    "helpers:pinGitHubActionDigests",
+    "group:vitePlus"
   ],
   "rangeStrategy": "pin",
   "separateMajorMinor": true,
@@ -13,13 +14,19 @@
   "packageRules": [
     {
       "description": "Group GitHub Actions updates while retaining digest pinning",
-      "matchManagers": ["github-actions"],
+      "matchManagers": [
+        "github-actions"
+      ],
       "groupName": "GitHub Actions",
       "groupSlug": "github-actions"
     },
     {
       "description": "Keep the Fallow CLI, type-aware companion, and GitHub Action together",
-      "matchPackageNames": ["fallow", "fallow-type-aware", "fallow-rs/fallow"],
+      "matchPackageNames": [
+        "fallow",
+        "fallow-type-aware",
+        "fallow-rs/fallow"
+      ],
       "groupName": "Fallow",
       "groupSlug": "fallow",
       "prBodyNotes": [
@@ -27,38 +34,22 @@
       ]
     },
     {
-      "description": "Keep lint and formatting tools moving together",
-      "matchPackageNames": [
-        "oxfmt",
-        "oxlint",
-        "oxlint-tailwindcss",
-        "oxlint-tsgolint",
-        "@shadcn/lint"
-      ],
-      "groupName": "Lint and format tooling",
-      "groupSlug": "lint-format-tooling"
-    },
-    {
-      "description": "Keep test and coverage tooling moving together",
-      "matchPackageNames": [
-        "vitest",
-        "@vitest/coverage-v8",
-        "@vitejs/plugin-react",
-        "vite"
-      ],
-      "groupName": "Test and coverage tooling",
-      "groupSlug": "test-coverage-tooling"
-    },
-    {
       "description": "Keep Next.js and its Playwright adapter aligned",
-      "matchPackageNames": ["next", "@next/playwright"],
+      "matchPackageNames": [
+        "next",
+        "@next/playwright"
+      ],
       "groupName": "Next.js tooling",
       "groupSlug": "next-tooling"
     },
     {
       "description": "Keep Pullfrog on major-version tags",
-      "matchManagers": ["github-actions"],
-      "matchPackageNames": ["pullfrog/pullfrog"],
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "pullfrog/pullfrog"
+      ],
       "pinDigests": false,
       "rangeStrategy": "replace"
     }

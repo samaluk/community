@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 
 import { getMemberIdentifierConfig, MEMBER_IDENTIFIER_CONFIGS } from '@/lib/memberIdentifiers'
 

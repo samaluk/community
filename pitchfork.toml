@@ -1,0 +1,2 @@
+[daemons.web]
+run = "pnpm exec vp run dev"

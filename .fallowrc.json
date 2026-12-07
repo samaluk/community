@@ -144,10 +144,11 @@
       {
         "name": "tooling",
         "patterns": [
+          "vite.config.ts",
           "apps/web/next.config.ts",
           "apps/web/playwright.config.ts",
           "apps/web/postcss.config.mjs",
-          "apps/web/vitest.config.mts",
+          "apps/web/vite.config.ts",
           "apps/web/vitest.setup.ts"
         ]
       }

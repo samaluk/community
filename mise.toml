@@ -1,0 +1,11 @@
+[settings]
+idiomatic_version_file_enable_tools = ["node", "pnpm"]
+idiomatic_version_file_disable_files = []
+
+[tools]
+hk = "2.15.0"
+pitchfork = "2.37.0"
+
+[tasks.setup-hooks]
+description = "Install this repository's hk Git hooks"
+run = "bash scripts/setup-hk.sh"

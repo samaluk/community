@@ -35,7 +35,7 @@ jobs:
       - name: Test with coverage
         id: coverage
         run: |
-          pnpm test:coverage
+          pnpm exec vp run test:coverage
           echo "root=$PWD" >> "$GITHUB_OUTPUT"
 
       - name: Upload coverage
@@ -88,7 +88,7 @@ jobs:
         # Fallow rebases the producing checkout's Istanbul paths natively.
         env:
           FALLOW_COVERAGE_ROOT: ${{ needs.test.outputs.coverage-root }}
-        run: pnpm fallow:ci
+        run: pnpm exec vp run fallow:ci
 
   review:
     name: Fallow PR review

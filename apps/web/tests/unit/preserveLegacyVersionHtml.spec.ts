@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { getTableConfig, integer, pgTable, serial } from '@payloadcms/db-postgres/drizzle/pg-core'
 
 import { preserveLegacyVersionHtml } from '@/lib/preserveLegacyVersionHtml'
