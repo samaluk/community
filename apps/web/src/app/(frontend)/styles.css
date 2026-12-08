@@ -1,5 +1,8 @@
+@layer ui-sdk;
+
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @theme {
   --color-ink: #101411;
