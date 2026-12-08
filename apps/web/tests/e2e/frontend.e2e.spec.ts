@@ -84,6 +84,10 @@ test('adjusts and saves the places radius with one keyboard-focusable thumb', as
 
   const slider = page.getByRole('slider', { name: 'Distancia máxima en kilómetros' })
   await expect(slider).toBeDisabled()
+  await slider.click({ force: true })
+  await expect(
+    page.getByText('Comparte tu ubicación para ajustar la distancia máxima.'),
+  ).toBeVisible()
   await page.getByRole('button', { name: 'Usar mi ubicación' }).click()
   await expect(slider).toBeEnabled()
   await expect(page.getByRole('slider')).toHaveCount(1)

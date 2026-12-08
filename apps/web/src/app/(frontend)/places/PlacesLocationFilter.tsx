@@ -2,11 +2,11 @@
 
 import { LocateFixedIcon, LocateOffIcon } from 'lucide-react'
 import * as React from 'react'
-import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Slider, SliderThumb } from '@/components/ui/slider'
+import { toast } from '@/components/ui/toast'
 import { defaultMaxDistanceKm, maxMaxDistanceKm, minMaxDistanceKm } from '@/lib/placesGeo'
 import { createStoredUserGeo, type StoredUserGeo } from '@/lib/placesUserGeo'
 import { cn } from '@/lib/utils'
@@ -15,6 +15,7 @@ import { usePlacesGeo } from './PlacesGeoContext'
 
 function notifyLocationRequired() {
   toast('Comparte tu ubicación para ajustar la distancia máxima.', {
+    duration: 4000,
     id: 'places-location-required',
   })
 }
