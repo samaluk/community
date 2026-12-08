@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
-import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group"
-
+import {
+  ToggleGroup as ToggleGroupPrimitive,
+  Toggle as TogglePrimitive,
+} from "@ui-sdk/react/toggle"
 import { cn } from "@/lib/utils"
+
 import {
   toggleVariants,
   type ToggleVariantsProps,
@@ -13,13 +15,11 @@ import {
 const ToggleGroupContext = React.createContext<
   ToggleVariantsProps & {
     spacing?: number
-    orientation?: "horizontal" | "vertical"
   }
 >({
   size: "default",
   variant: "default",
   spacing: 2,
-  orientation: "horizontal",
 })
 
 function ToggleGroup({
@@ -30,18 +30,17 @@ function ToggleGroup({
   orientation = "horizontal",
   children,
   ...props
-}: ToggleGroupPrimitive.Props &
-  ToggleVariantsProps & {
+}: Omit<React.ComponentProps<typeof ToggleGroupPrimitive>, "children"> & {
+  children?: React.ReactNode
+} & ToggleVariantsProps & {
     spacing?: number
-    orientation?: "horizontal" | "vertical"
   }) {
   return (
     <ToggleGroupPrimitive
-      data-slot="toggle-group"
       data-variant={variant}
       data-size={size}
       data-spacing={spacing}
-      data-orientation={orientation}
+      orientation={orientation}
       style={{ "--gap": spacing }}
       className={cn(
         "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-vertical:flex-col data-vertical:items-stretch",
@@ -50,7 +49,7 @@ function ToggleGroup({
       {...props}
     >
       <ToggleGroupContext.Provider
-        value={{ variant, size, spacing, orientation }}
+        value={{ variant, size, spacing }}
       >
         {children}
       </ToggleGroupContext.Provider>
@@ -64,7 +63,8 @@ function ToggleGroupItem({
   variant = "default",
   size = "default",
   ...props
-}: TogglePrimitive.Props & ToggleVariantsProps) {
+}: React.ComponentProps<typeof TogglePrimitive> &
+  ToggleVariantsProps) {
   const context = React.useContext(ToggleGroupContext)
 
   return (

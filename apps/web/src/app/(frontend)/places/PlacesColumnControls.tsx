@@ -8,6 +8,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
@@ -30,34 +31,38 @@ export function PlacesColumnControls({ columns }: PlacesColumnControlsProps) {
   }, [columns, hiddenColumns])
 
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      onCheckedChange={(checked, { value }) => {
+        setHiddenColumns((current) => {
+          const next = new Set(current)
+
+          if (checked) {
+            next.delete(value)
+          } else {
+            next.add(value)
+          }
+
+          return next
+        })
+      }}
+    >
       <DropdownMenuTrigger render={<Button size="sm" variant="outline" />}>
         <Columns3Icon data-icon="inline-start" />
         Columnas
         <ChevronDownIcon data-icon="inline-end" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
-        {columns.map((column) => (
-          <DropdownMenuCheckboxItem
-            checked={!hiddenColumns.has(column.id)}
-            key={column.id}
-            onCheckedChange={(checked) => {
-              setHiddenColumns((current) => {
-                const next = new Set(current)
-
-                if (checked) {
-                  next.delete(column.id)
-                } else {
-                  next.add(column.id)
-                }
-
-                return next
-              })
-            }}
-          >
-            {column.label}
-          </DropdownMenuCheckboxItem>
-        ))}
+        <DropdownMenuGroup>
+          {columns.map((column) => (
+            <DropdownMenuCheckboxItem
+              checked={!hiddenColumns.has(column.id)}
+              key={column.id}
+              value={column.id}
+            >
+              {column.label}
+            </DropdownMenuCheckboxItem>
+          ))}
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   )
