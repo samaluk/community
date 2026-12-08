@@ -1,5 +1,9 @@
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
+import type * as React from "react"
+import {
+  mergeProps,
+  renderElement,
+  type RenderProp,
+} from "@ui-sdk/react/primitive"
 
 import { cn } from "@/lib/utils"
 
@@ -10,21 +14,18 @@ function Badge({
   variant = "default",
   render,
   ...props
-}: useRender.ComponentProps<"span"> & BadgeVariantsProps) {
-  return useRender({
-    defaultTagName: "span",
-    props: mergeProps<"span">(
+}: React.ComponentProps<"span"> & { render?: RenderProp } & BadgeVariantsProps) {
+  return renderElement(
+    "span",
+    mergeProps(
+      { "data-slot": "badge", "data-variant": variant },
       {
         className: cn(badgeVariants({ variant }), className),
       },
       props
     ),
-    render,
-    state: {
-      slot: "badge",
-      variant,
-    },
-  })
+    render
+  )
 }
 
 export { Badge }
