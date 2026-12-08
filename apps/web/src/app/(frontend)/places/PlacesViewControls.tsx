@@ -139,6 +139,7 @@ export function PlacesViewControls({ controls }: PlacesViewControlsProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ToggleGroup
           aria-label="Vista de lugares"
+          deselectable={false}
           onValueChange={(value) => updateView(updateParams, value)}
           value={[view]}
           variant="outline"

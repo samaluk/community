@@ -9,7 +9,7 @@ import { MobileNav } from '@/components/layout/MobileNav'
 import { OfflineBanner } from '@/components/layout/OfflineBanner'
 import { OperatorLanguage } from '@/components/layout/OperatorLanguage'
 import { ThemeProvider } from '@/components/theme-provider'
-import { Toaster } from '@/components/ui/sonner'
+import { Toaster } from '@/components/ui/toast'
 import { env } from '@/env'
 import { OperatorResolutionError } from '@/lib/operator'
 import { DEFAULT_SITE_SETTINGS, getSiteSettings, type PublicSiteSettings } from '@/lib/siteSettings'
@@ -137,7 +137,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
           <Suspense fallback={<SiteFooter siteSettings={DEFAULT_SITE_SETTINGS} />}>
             <OperatorFooter />
           </Suspense>
-          <Toaster />
+          <Toaster shortcut="alt+t" />
         </ThemeProvider>
       </body>
     </html>

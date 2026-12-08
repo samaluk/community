@@ -7,7 +7,7 @@ import type { StoredUserGeo } from '@/lib/placesUserGeo'
 
 /**
  * Handles captured from the vendored Slider primitive: the stable contract the
- * filter relies on (`onValueChange` per drag tick, `onValueCommitted` on
+ * filter relies on (`onValueChange` per drag tick, `onValueCommit` on
  * release).
  */
 const stubs = vi.hoisted(() => {
@@ -20,7 +20,7 @@ const stubs = vi.hoisted(() => {
 
   type CapturedSliderProps = {
     onValueChange: (value: number[]) => void
-    onValueCommitted: (value: number[]) => void
+    onValueCommit: (value: number[]) => void
   }
 
   const geo: { current: CapturedGeo | null } = { current: null }
@@ -35,17 +35,19 @@ vi.mock('@/app/(frontend)/places/PlacesGeoContext', () => ({
 }))
 
 // oxlint-disable-next-line landmines/no-test-doubles -- TODO(landmines): replace legacy test double with real implementation or MSW.
-vi.mock('@/components/ui/slider', async () => {
+vi.mock('@/components/ui/slider', async (importOriginal) => {
+  const slider = await importOriginal<typeof import('@/components/ui/slider')>()
   const { createElement } = await import('react')
 
   return {
+    ...slider,
     Slider(props: {
       onValueChange?: (value: number[]) => void
-      onValueCommitted?: (value: number[]) => void
+      onValueCommit?: (value: number[]) => void
     }) {
       stubs.sliderProps.current = {
         onValueChange: props.onValueChange ?? (() => {}),
-        onValueCommitted: props.onValueCommitted ?? (() => {}),
+        onValueCommit: props.onValueCommit ?? (() => {}),
       }
 
       return createElement('div', { 'data-testid': 'slider-stub' })
@@ -78,7 +80,7 @@ function renderLocationFilter(userGeo: StoredUserGeo | null) {
   if (!slider) throw new Error('Slider stub did not render')
 
   return {
-    commit: (km: number) => act(() => slider.onValueCommitted([km])),
+    commit: (km: number) => act(() => slider.onValueCommit([km])),
     dragTo: (km: number) => act(() => slider.onValueChange([km])),
     setUserGeo,
   }

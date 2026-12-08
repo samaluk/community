@@ -2,11 +2,11 @@
 
 import { LocateFixedIcon, LocateOffIcon } from 'lucide-react'
 import * as React from 'react'
-import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { Slider } from '@/components/ui/slider'
+import { Slider, SliderThumb } from '@/components/ui/slider'
+import { toast } from '@/components/ui/toast'
 import { defaultMaxDistanceKm, maxMaxDistanceKm, minMaxDistanceKm } from '@/lib/placesGeo'
 import { createStoredUserGeo, type StoredUserGeo } from '@/lib/placesUserGeo'
 import { cn } from '@/lib/utils'
@@ -15,13 +15,12 @@ import { usePlacesGeo } from './PlacesGeoContext'
 
 function notifyLocationRequired() {
   toast('Comparte tu ubicación para ajustar la distancia máxima.', {
+    duration: 4000,
     id: 'places-location-required',
   })
 }
 
-/** First value of a slider callback payload, falling back to the default. */
-const firstSliderValue = (value: readonly number[] | number): number =>
-  typeof value === 'number' ? value : (value[0] ?? defaultMaxDistanceKm)
+const firstSliderValue = (value: number[]): number => value[0] ?? defaultMaxDistanceKm
 
 type LocateHandlers = {
   fallbackMaxKm: number
@@ -275,17 +274,16 @@ function SliderBlock({
   return (
     <div className="relative">
       <Slider
-        aria-disabled={disabled}
-        aria-label="Distancia máxima en kilómetros"
         disabled={disabled}
-        id="places-max-distance"
         max={maxMaxDistanceKm}
         min={minMaxDistanceKm}
         onValueChange={(value) => onSchedule(firstSliderValue(value))}
-        onValueCommitted={(value) => onCommit(firstSliderValue(value))}
+        onValueCommit={(value) => onCommit(firstSliderValue(value))}
         step={5}
         value={[maxKm]}
-      />
+      >
+        <SliderThumb aria-label="Distancia máxima en kilómetros" id="places-max-distance" />
+      </Slider>
       {!disabled ? null : (
         <div
           aria-hidden="true"
