@@ -118,7 +118,7 @@ jobs:
       # The Action reads the pinned CLI version and provisions its semantic
       # companion. The full gate requires complete types; review is best-effort.
       - name: Fallow changed-code audit
-        uses: fallow-rs/fallow@45a4d53822246d9eaeca41e87b77a1a3698364e5 # v3.52.0
+        uses: fallow-rs/fallow@8487ec685dec4d9abb3b132d1bb54e8ffb36cd6a # v3.55.0
         with:
           command: audit
           gate: new-only
