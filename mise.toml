@@ -3,7 +3,7 @@ idiomatic_version_file_enable_tools = ["node", "pnpm"]
 idiomatic_version_file_disable_files = []
 
 [tools]
-hk = "2.15.0"
+hk = "2.16.0"
 pitchfork = "2.37.0"
 
 [tasks.setup-hooks]
