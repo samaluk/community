@@ -19,7 +19,7 @@ onlyBuiltDependencies:
   - sharp
   - unrs-resolver
 patchedDependencies:
-  '@payloadcms/plugin-multi-tenant@3.94.2': patches/@payloadcms__plugin-multi-tenant@3.94.2.patch
+  '@payloadcms/plugin-multi-tenant@3.95.0': patches/@payloadcms__plugin-multi-tenant@3.95.0.patch
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
   vitest: 5.1.2
