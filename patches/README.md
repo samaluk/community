@@ -1,6 +1,6 @@
 # Dependency patches
 
-## Payload multi-tenant 3.95.0
+## Payload multi-tenant 3.96.0
 
 The global-view redirect helper enforces read/create access but omits
 request headers from its Local API calls. Our Operator access callbacks need the
