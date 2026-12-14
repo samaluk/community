@@ -81,7 +81,7 @@
     "@vitest/coverage-v8": "catalog:",
     "jsdom": "31.2.0",
     "tailwindcss": "4.3.5",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "7.0.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"
