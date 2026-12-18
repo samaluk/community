@@ -3,6 +3,9 @@ packages:
 
 minimumReleaseAgeStrict: true
 minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  # Expedite the Node.js security fix for CVE-2026-143945.
+  - node@26.15.1
 
 peerDependencyRules:
   allowedVersions:
