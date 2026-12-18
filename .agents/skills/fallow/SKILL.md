@@ -4,7 +4,7 @@ description: Keep TypeScript and JavaScript codebases clean without reading ever
 license: MIT
 compatibility: Requires a shell and the fallow CLI, from the fallow npm package (Node.js 22 or later) or a fallow binary on PATH.
 ---
-<!-- fallow:agent-install v1 skill=stub version=3.56.0 -->
+<!-- fallow:agent-install v1 skill=stub version=3.58.0 -->
 
 # Fallow
 
@@ -29,6 +29,7 @@ Read that `SKILL.md` before running fallow. Resolve current flags from `fallow -
 | prioritize refactoring | `fallow health --hotspots --targets` |
 | ask who owns code | `fallow health --ownership` |
 | check untested-but-reachable code | `fallow health --coverage-gaps` |
+| run only the tests a change affects | `fallow list --affected-tests --base <ref>` (Advisory: stdout lists every test file when the diff needs a full run. Keep the full suite in CI.) |
 | improve or check the tests of a change | `fallow mutation --plan --base <ref>` (The plan runs no code. Without `--plan`, the command runs the project tests against each mutant, so ask the user first.) |
 | consolidate duplication | `fallow dupes --trace dup:<fingerprint>` |
 | find feature flags | `fallow flags` |

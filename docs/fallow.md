@@ -61,10 +61,11 @@ pnpm exec fallow agent install --harness codex --harness claude --without hooks 
 pnpm exec fallow agent status --format json --quiet
 ```
 
-Commit the generated `AGENTS.md` task map, `CLAUDE.md` import, and the `fallow`
+Commit the generated `AGENTS.md` guide, `CLAUDE.md` import, and the `fallow`
 and `fallow-setup` pointers under `.agents/skills/` and `.claude/skills/`.
 They read the version-matched instructions in `node_modules/fallow/skills/`
-instead of vendoring copies. Install dependencies before running the installer
+instead of vendoring copies. The skill contains the task map, also available
+through `fallow schema` under `task_matrix`. Install dependencies before running the installer
 so it selects pointer form. The initial migration used `--force` to replace
 the old unmanaged skill; ordinary refreshes do not need it.
 
@@ -153,9 +154,9 @@ pnpm fallow fix --yes
 - E2E assertion workflows have a documented local CRAP exemption because unit
   coverage does not instrument Playwright. Cyclomatic and cognitive checks
   still apply. Production code and E2E helpers retain normal health thresholds.
-- Dependency exceptions cover the interactive shadcn CLI and plugins loaded
-  by the secondary Oxlint config. Stylesheet imports and Playwright imports
-  provide native evidence for their dependencies without exceptions.
+- Dependency exceptions cover plugins loaded by the secondary Oxlint configs.
+  Fallow credits shadcn through the `shadcn/tailwind.css` import and credits
+  Playwright through its imports.
 - Binary exceptions name only externally provisioned tools: `pg_dump` is the
   PostgreSQL client used when the baseline migration script cannot use Docker,
   and the globally installed, authenticated `vercel` CLI pulls environment
