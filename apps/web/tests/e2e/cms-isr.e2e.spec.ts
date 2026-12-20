@@ -163,6 +163,76 @@ test('streams a generic shell, hides drafts, and invalidates warmed Operator con
   if (cleanupError) throw cleanupError
 })
 
+test('Live Preview refreshes after Payload saves a draft and exit restores the published page', async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  if (!baseURL) throw new Error('Playwright baseURL is required for Live Preview')
+  const admin = await createPublicContentTestAdmin()
+  let placeId: number | undefined
+
+  try {
+    const slug = `live-preview-${admin.userId}`
+    const placePath = `/places/${slug}`
+    const publishedTitle = `Published ${slug}`
+    const draftTitle = `Draft ${slug}`
+    const token = await loginPublicContentTestAdmin(page.request, admin)
+    await context.addCookies([
+      { name: 'payload-tenant', value: String(admin.operatorId), url: baseURL },
+    ])
+    const created = await page.request.post('/api/places?locale=es&draft=false', {
+      data: {
+        _status: 'published',
+        accessType: 'open',
+        body: validRichTextBody,
+        operator: admin.operatorId,
+        slug,
+        sourceUrl: `https://example.com/${slug}`,
+        title: publishedTitle,
+      },
+      headers: publicContentTestAuthHeaders(admin, token),
+    })
+    await expect(created).toBeOK()
+    const id = documentId(await created.json())
+    placeId = id
+    await page.goto(`/admin/collections/places/${id}`)
+    await page.getByRole('button', { name: 'Live Preview', exact: true }).click()
+    const previewTitle = page.frameLocator('#live-preview-iframe').getByTestId('place-detail-title')
+    await expect(previewTitle).toHaveText(publishedTitle)
+
+    const [draftSave] = await Promise.all([
+      page.waitForResponse((response) => {
+        const url = new URL(response.url())
+        return (
+          url.pathname === `/api/places/${id}` &&
+          url.searchParams.get('draft') === 'true' &&
+          response.request().method() === 'PATCH'
+        )
+      }),
+      page.getByRole('textbox', { name: /^Title\b/ }).fill(draftTitle),
+    ])
+    expect(draftSave.status()).toBe(200)
+    await expect(previewTitle).toHaveText(draftTitle)
+
+    const exit = await page.request.get(`/exit-preview?path=${encodeURIComponent(placePath)}`, {
+      maxRedirects: 0,
+    })
+    expect(exit.status()).toBe(307)
+    expect(new URL(exit.headers().location, exit.url()).pathname).toBe(placePath)
+    await page.goto(placePath)
+    await expect(page.getByTestId('place-detail-title')).toHaveText(publishedTitle)
+  } finally {
+    try {
+      if (placeId !== undefined) {
+        await admin.payload.delete({ collection: 'places', id: placeId, overrideAccess: true })
+      }
+    } finally {
+      await destroyPublicContentTestAdmin(admin)
+    }
+  }
+})
+
 const validRichTextBody = {
   root: {
     type: 'root',

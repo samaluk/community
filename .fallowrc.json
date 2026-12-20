@@ -75,8 +75,8 @@
     },
     {
       // The frontend and operator-isolation specs exercise both verification
-      // URLs and exit from preview over HTTP. Next dispatches these handlers
-      // by URL.
+      // URLs. The cms-isr spec exits an active Live Preview session. Next
+      // dispatches these handlers by URL.
       "files": [
         "apps/web/src/app/(frontend)/api/memberships/verify/route.ts",
         "apps/web/src/app/(frontend)/api/verify/route.ts",
@@ -98,8 +98,9 @@
       "rules": { "coverage-gaps": "off" }
     },
     {
-      // Payload sends live-preview events from its admin iframe. This
-      // adapter subscribes to those browser events in Next.js draft mode.
+      // The cms-isr browser spec edits a place and verifies the iframe
+      // refreshes after Payload saves the draft. The test reaches this
+      // adapter through the running site, outside Fallow's import graph.
       "files": ["apps/web/src/components/cms/RefreshRouteOnSave.tsx"],
       "rules": { "coverage-gaps": "off" }
     },
