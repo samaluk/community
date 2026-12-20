@@ -7,7 +7,7 @@ experimental = true
 main_checkout = true
 runtime = "docker"
 image = "kartoza/postgis:19-3.7"
-port = 5433
+port = 5419
 container_port = 5432
 proxy = false
 env = { POSTGRES_USER = "postgres", POSTGRES_PASS = "community-mise" }

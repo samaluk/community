@@ -48,7 +48,7 @@ pnpm install --frozen-lockfile
 
 ### 2. Start local PostgreSQL with PostGIS
 
-For linked Git worktrees, you can [share one mise daemon with isolated databases](apps/web/README.md#shared-postgres-for-git-worktrees) instead of starting Compose. For that setup, complete step 3, then use `mise -E postgres run db migrate` and `mise -E postgres run db dev` in place of steps 4 and 5.
+For linked Git worktrees, you can [share one mise daemon with isolated databases](apps/web/README.md#shared-postgres-for-git-worktrees) on `127.0.0.1:5419`. For that setup, skip Compose and complete step 3 without changing its URLs, then use `mise -E postgres run db migrate` and `mise -E postgres run db dev` in place of steps 4 and 5.
 
 Use Docker Compose to start a local PostgreSQL 17 instance with PostGIS on port **5433** (configured to avoid clashing with standard Postgres on port 5432):
 
