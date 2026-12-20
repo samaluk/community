@@ -22,7 +22,7 @@ fi
 # Never provision an unrelated server (including Compose) occupying this port.
 container=$(docker ps -q --filter volume=community-mise-pg19)
 if [[ -z "$container" || "$(docker port "$container" 5432)" != "127.0.0.1:5419" ]]; then
-  echo "Expected the mise Postgres container on 127.0.0.1:5419." >&2
+  echo "Expected the mise Postgres container on 127.0.0.1:5419. Run mise -E postgres run db." >&2
   exit 1
 fi
 
@@ -37,6 +37,9 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 SQL
 done
 
+# Remember the choice for hk in this checkout only. Never persist credentials.
+marker=$(git rev-parse --git-path community-mise-postgres)
+touch "$marker"
 echo "Prepared $database and ${database}_test"
 if [[ -n "${1:-}" ]]; then
   export POSTGRES_URL="postgres://postgres:community-mise@127.0.0.1:5419/$database"

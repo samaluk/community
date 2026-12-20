@@ -110,7 +110,9 @@ mise -E postgres run db test:int
 
 The task also accepts `migrate:test` and `build`. It creates missing databases and enables PostGIS in each. The main pair is `community` and `community_test`. Linked pairs add a hash of the checkout path before the optional `_test` suffix. Switching branches retains data. Moving a checkout selects a new pair, and removing it leaves the old databases on disk.
 
-Only the selected command receives the checkout’s `POSTGRES_URL` and `TEST_POSTGRES_URL`, overriding pulled values. The daemon uses a different local password so ordinary Compose URLs cannot connect. Plain pnpm commands and Git hooks still use their normal environment and may change Compose data. Keep the mise password out of pulled env files. **Do not run `seed:dev-from-prod` against this daemon.** It resets the database named in `.env.local`, which may be the main checkout’s database.
+Only the selected command receives the checkout’s `POSTGRES_URL` and `TEST_POSTGRES_URL`, overriding pulled values. The daemon uses a different local password so ordinary Compose URLs cannot connect. Plain pnpm commands still use their normal environment and may change Compose data. Keep the mise password out of pulled env files. **Do not run `seed:dev-from-prod` against this daemon.** It resets the database named in `.env.local`, which may be the main checkout’s database.
+
+The first successful `db` setup opts this checkout’s hk pre-push build into the same database. You can then use `git push` normally while the daemon runs. If it stops, run `mise -E postgres run db` before pushing. The hook never starts a server or falls back to Compose for an opted-in checkout. To restore the usual pre-push build, remove the empty marker with `rm -f "$(git rev-parse --git-path community-mise-postgres)"`.
 
 `mise -E postgres daemons stop postgres` stops the shared server for everyone. The volume persists across restarts.
 
