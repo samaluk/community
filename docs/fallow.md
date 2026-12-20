@@ -157,11 +157,10 @@ pnpm fallow fix --yes
 - Dependency exceptions cover plugins loaded by the secondary Oxlint configs.
   Fallow credits shadcn through the `shadcn/tailwind.css` import and credits
   Playwright through its imports.
-- Binary exceptions name only externally provisioned tools: `pg_dump` is the
-  PostgreSQL client used when the baseline migration script cannot use Docker,
-  and the globally installed, authenticated `vercel` CLI pulls environment
-  files. Neither belongs in the application's npm dependencies. Keep the
-  `unlisted-binaries` rule enabled for every other command.
+- The `pg_dump` binary exception covers the PostgreSQL client the baseline
+  migration script uses when it cannot use Docker. Keep the `unlisted-binaries`
+  rule enabled for every other command. The env pull scripts use the `vercel`
+  binary from the web workspace's dev dependencies.
 - Vendored shadcn/Base UI primitive exports remain available. Reviewed clone
   exceptions cover upstream primitives, declarative detail-route wiring around
   the shared document component, and intentional stylesheet patterns. Their

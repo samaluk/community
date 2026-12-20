@@ -9,8 +9,8 @@ From the repository root:
 ```sh
 pnpm install
 cd apps/web
-vercel login
-vercel link
+pnpm exec vercel login
+pnpm exec vercel link
 pnpm env:pull
 docker compose up -d postgres
 cd ../..
@@ -55,7 +55,7 @@ follow-up issues and record caching, recovery, and deployment decisions.
 
 ## Environment
 
-[Vercel](https://vercel.com) is the source of truth for all environment variables. The canonical list and validation rules live in [`src/env.ts`](src/env.ts) (`@t3-oss/env-nextjs` + Zod). Local files are only a cache from `vercel env pull`:
+[Vercel](https://vercel.com) is the source of truth for all environment variables. The canonical list and validation rules live in [`src/env.ts`](src/env.ts) (`@t3-oss/env-nextjs` + Zod). The env scripts use the workspace's pinned Vercel CLI to cache values locally.
 
 | File | When |
 |------|------|
@@ -66,7 +66,7 @@ follow-up issues and record caching, recovery, and deployment decisions.
 cd apps/web
 pnpm env:pull              # → .env.local
 pnpm env:pull:production   # → .env.production.local
-vercel env ls              # inspect remote values
+pnpm exec vercel env ls    # inspect remote values
 ```
 
 Configure the Vercel **Development** environment with a local Docker `POSTGRES_URL` (`postgres://postgres:postgres@127.0.0.1:5433/community`), `TEST_POSTGRES_URL` for integration tests (`postgres://postgres:postgres@127.0.0.1:5433/community_test`), `NEXT_PUBLIC_SERVER_URL=http://localhost:3000`, `PAYLOAD_SECRET`, `PREVIEW_SECRET`, and `BLOB_READ_WRITE_TOKEN` (optional). Do not point Development `POSTGRES_URL` or `TEST_POSTGRES_URL` at production. Production uses Neon’s `POSTGRES_URL` from the Vercel integration — use that name only; do not add a separate `DATABASE_URL`.
@@ -75,7 +75,7 @@ If you run `pnpm seed:dev-from-prod`, set Development `PAYLOAD_SECRET` to the **
 
 ### Adding a new variable
 
-1. Add it in the Vercel project (`vercel env add …`).
+1. From `apps/web`, add it in the Vercel project with `pnpm exec vercel env add …`.
 2. Add it to the `server` or `client` schema and `runtimeEnv` in [`src/env.ts`](src/env.ts).
 3. Run `pnpm env:pull` (or `env:pull:production` if production-only).
 4. Use `env.YOUR_VAR` in application code under `src/` — do not read `process.env` directly.

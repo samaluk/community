@@ -28,8 +28,7 @@
     "oxlint-tailwindcss"
   ],
   "ignoreBinaries": [
-    "pg_dump",
-    "vercel"
+    "pg_dump"
   ],
   "typeAware": {
     "enabled": true,
