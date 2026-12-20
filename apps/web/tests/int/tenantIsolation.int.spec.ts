@@ -11,6 +11,7 @@ import {
   PATCH as payloadRESTPatch,
   POST as payloadRESTPost,
 } from '@/app/(payload)/api/[...slug]/route'
+import { GET as payloadGraphQLPlaygroundGet } from '@/app/(payload)/api/graphql-playground/route'
 import { POST as payloadGraphQLPost } from '@/app/(payload)/api/graphql/route'
 
 const richTextBody = {
@@ -450,6 +451,11 @@ async function assertHostResolutionAndRecovery() {
   )
   expect(unknownGraphQL.status).toBe(404)
 
+  expect((await graphQLPlaygroundRequest(unknownHost)).status).toBe(404)
+  const playground = await graphQLPlaygroundRequest(operatorA.domain)
+  expect(playground.status).toBe(200)
+  expect(playground.headers.get('content-type')).toContain('text/html')
+
   const suspendedPublicRead = await restRequest(suspendedOperator.domain, 'articles?limit=1')
   expect([200, 403, 404]).toContain(suspendedPublicRead.status)
   if (suspendedPublicRead.status === 200) {
@@ -485,6 +491,12 @@ async function createOperator(suffix: string, status: 'active' | 'suspended' = '
   })
 
   return { domain: operator.domain, id: operator.id }
+}
+
+function graphQLPlaygroundRequest(host: string) {
+  return payloadGraphQLPlaygroundGet(
+    new Request(`http://${host}/api/graphql-playground`, { headers: { host } }),
+  )
 }
 
 function graphQLRequest(host: string, tenantId: number, body: unknown) {

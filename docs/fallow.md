@@ -147,16 +147,23 @@ pnpm fallow fix --yes
 - Private type leaks, stale suppressions, and missing suppression reasons are
   errors. Coverage gaps use warning severity for exploratory analysis; the
   strict full gate treats any reported warning as blocking too.
-- Payload config and scripts invoked indirectly remain explicit entries.
-  Generated Payload files and build/test output are excluded; migrations
-  are dynamically loaded. E2E source stays in the graph so its helper imports
-  and framework integrations count as used.
+- Coverage gaps measure static imports from test files. Istanbul coverage
+  supplies measured CRAP scores. Playwright reaches Next.js routes and their
+  component trees over HTTP, and the Payload CLI loads the migration registry.
+  The coverage-gap overrides name those files and document the corresponding
+  runtime boundaries. All other Fallow analyses still inspect those files.
+- Payload config remains an explicit runtime entry. The local database URL
+  resolver is a support entry because a developer shell script invokes it.
+  Fallow discovers the fixture seeder through its Playwright setup import.
+  Fallow explicitly excludes generated Payload files and picks up Playwright's
+  report and test output exclusions from `apps/web/.gitignore`. It analyzes
+  E2E source with its helper imports.
 - E2E assertion workflows have a documented local CRAP exemption because unit
   coverage does not instrument Playwright. Cyclomatic and cognitive checks
   still apply. Production code and E2E helpers retain normal health thresholds.
-- Dependency exceptions cover plugins loaded by the secondary Oxlint configs.
-  Fallow credits shadcn through the `shadcn/tailwind.css` import and credits
-  Playwright through its imports.
+- Fallow reads the secondary Oxlint configs named by `--config` in package
+  scripts and credits their plugins. It credits shadcn through the
+  `shadcn/tailwind.css` import and Playwright through its imports.
 - The `pg_dump` binary exception covers the PostgreSQL client the baseline
   migration script uses when it cannot use Docker. Keep the `unlisted-binaries`
   rule enabled for every other command. The env pull scripts use the `vercel`

@@ -37,8 +37,23 @@ test.describe('Frontend', () => {
   })
 })
 
+test('the compatibility membership URL returns the public validation response', async ({
+  request,
+}) => {
+  const response = await request.post('/api/memberships/verify', {
+    data: { identifier: '   ' },
+  })
+
+  expect(response.status()).toBe(400)
+  await expect(response.json()).resolves.toMatchObject({ status: 'invalid_identifier' })
+})
+
 test('filters places and changes table controls with the keyboard', async ({ page }) => {
+  await page.route('https://*.tile.openstreetmap.org/**', (route) => route.abort())
   await page.goto('/places')
+
+  const zoomIn = page.getByRole('button', { name: 'Zoom in', exact: true })
+  await expect(zoomIn).toBeVisible()
 
   const access = page.getByRole('combobox', { name: 'Tipo de acceso' })
   await expect(access).toHaveText('Cualquiera')
@@ -58,6 +73,7 @@ test('filters places and changes table controls with the keyboard', async ({ pag
   await expect(table).toBeFocused()
   await table.press('Enter')
   await expect(table).toHaveAttribute('aria-pressed', 'true')
+  await expect(zoomIn).toHaveCount(0)
 
   const columns = page.getByRole('button', { name: 'Columnas' })
   await columns.press('Enter')

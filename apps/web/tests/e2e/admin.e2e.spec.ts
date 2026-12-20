@@ -42,6 +42,12 @@ test('Operator admin can edit their own account but cannot grant staff access', 
     await expect(page.locator('body')).toContainText(
       /you are not allowed|not authorized|access denied/i,
     )
+
+    await page.goto('/admin/collections/missing-e2e-collection')
+    const backToDashboard = page.getByRole('link', { name: 'Back to Dashboard', exact: true })
+    await expect(backToDashboard).toBeVisible()
+    await backToDashboard.click()
+    await expect(page).toHaveURL(/\/admin\/?$/)
   } finally {
     await cleanupTestUser(fixture.id)
   }
