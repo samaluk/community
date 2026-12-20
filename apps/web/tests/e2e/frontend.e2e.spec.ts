@@ -37,6 +37,24 @@ test.describe('Frontend', () => {
   })
 })
 
+test('the compatibility membership URL returns the public validation response', async ({
+  request,
+}) => {
+  const response = await request.post('/api/memberships/verify', {
+    data: { identifier: '   ' },
+  })
+
+  expect(response.status()).toBe(400)
+  await expect(response.json()).resolves.toMatchObject({ status: 'invalid_identifier' })
+})
+
+test('exiting preview returns the visitor to the requested public page', async ({ request }) => {
+  const response = await request.get('/exit-preview?path=/articles', { maxRedirects: 0 })
+
+  expect(response.status()).toBe(307)
+  expect(new URL(response.headers().location, response.url()).pathname).toBe('/articles')
+})
+
 test('filters places and changes table controls with the keyboard', async ({ page }) => {
   await page.goto('/places')
 

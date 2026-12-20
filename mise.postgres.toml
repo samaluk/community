@@ -1,0 +1,20 @@
+min_version = "2026.12.8"
+
+[settings]
+experimental = true
+
+[daemons.postgres]
+main_checkout = true
+runtime = "docker"
+image = "kartoza/postgis:19-3.7"
+port = 5419
+container_port = 5432
+proxy = false
+env = { POSTGRES_USER = "postgres", POSTGRES_PASS = "community-mise" }
+volumes = ["community-mise-pg19:/var/lib/postgresql"]
+ready_cmd = "{{ runtime }} exec {{ container }} test -f /tmp/postgres-ready"
+
+[tasks.db]
+description = "Prepare this checkout's databases and optionally run a local web script"
+daemons = ["postgres"]
+run = "bash scripts/worktree-db.sh"

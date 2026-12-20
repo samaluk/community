@@ -140,7 +140,14 @@ hooks {
       }
       ["build"] {
         dir = "apps/web"
-        check = "pnpm exec vp run build"
+        check = #"""
+          marker=$(git rev-parse --git-path community-mise-postgres) || exit 1
+          if test -f "$marker"; then
+            cd ../.. && bash scripts/worktree-db.sh build
+          else
+            pnpm exec vp run build
+          fi
+          """#
         output_summary = "combined"
       }
       // Strict full-repository gate: refresh the local master ref first so

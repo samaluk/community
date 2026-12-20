@@ -1,8 +1,9 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
   "entry": [
-    "apps/web/src/payload.config.ts",
-    "apps/web/scripts/seed-e2e-fixtures.ts",
+    "apps/web/src/payload.config.ts"
+  ],
+  "supportEntry": [
     "apps/web/scripts/resolve-postgres-url.ts"
   ],
   "ignorePatterns": [
@@ -20,16 +21,8 @@
       ]
     }
   ],
-  "ignoreDependencies": [
-    // Loaded by secondary Oxlint --config files; Fallow reads only standard
-    // config filenames, not .oxlintrc.tailwind.json or .oxlintrc.testing.json.
-    "@interfere/landmines",
-    "@shadcn/lint",
-    "oxlint-tailwindcss"
-  ],
   "ignoreBinaries": [
-    "pg_dump",
-    "vercel"
+    "pg_dump"
   ],
   "typeAware": {
     "enabled": true,
@@ -51,6 +44,90 @@
       // Unit coverage does not instrument Playwright assertion workflows.
       // Keep their cyclomatic/cognitive checks without estimated CRAP penalties.
       "rules": { "complexity-crap": "off" }
+    },
+    {
+      // frontend, instant-nav, offline, and operator-isolation specs enter
+      // these Next.js pages and layouts by URL and assert their output.
+      "files": [
+        "apps/web/src/app/(frontend)/{layout,page}.tsx",
+        "apps/web/src/app/(frontend)/{articles,places,privacy,products,verify}/page.tsx",
+        "apps/web/src/app/(frontend)/{articles,places,products}/\\[slug\\]/page.tsx",
+        "apps/web/src/components/layout/{MobileNav,OfflineBanner,OperatorLanguage}.tsx",
+        "apps/web/src/components/theme-provider.tsx"
+      ],
+      "rules": { "coverage-gaps": "off" }
+    },
+    {
+      // frontend and instant-nav specs exercise the rendered lists, filters,
+      // detail shells and keyboard navigation through the running application.
+      // offline also checks location persistence across a reload.
+      "files": [
+        "apps/web/src/app/(frontend)/articles/ArticlesCategoryFilter.tsx",
+        "apps/web/src/app/(frontend)/places/Places{ColumnControls,DataTable,FilteredResults,GeoContext,Map,MapLoader,PageContent,PageSizeSelect,Pagination,ViewControls}.tsx",
+        "apps/web/src/components/page/index.ts",
+        "apps/web/src/components/page/{home-hero-video,meta-pills,page-grid,page-kicker,page-lede,page-shell,page-title,payload-collection-listing,payload-doc-detail,rich-content,rich-snippet}.tsx",
+        "apps/web/src/lib/{payloadBySlug,placesGeoCookie}.ts"
+      ],
+      "rules": { "coverage-gaps": "off" }
+    },
+    {
+      // The error-boundary spec exercises recovery through a failed server
+      // render and a client retry. A static import cannot cross that boundary.
+      "files": ["apps/web/src/components/page/public-content-error-boundary.tsx"],
+      "rules": { "coverage-gaps": "off" }
+    },
+    {
+      // The frontend and operator-isolation specs exercise both verification
+      // URLs and exit from preview over HTTP. Next dispatches these handlers
+      // by URL.
+      "files": [
+        "apps/web/src/app/(frontend)/api/memberships/verify/route.ts",
+        "apps/web/src/app/(frontend)/api/verify/route.ts",
+        "apps/web/src/app/(frontend)/exit-preview/route.ts",
+        "apps/web/src/app/(frontend)/verify/VerifyForm.tsx"
+      ],
+      "rules": { "coverage-gaps": "off" }
+    },
+    {
+      // Payload calls the admin view and loads its generated import map through
+      // Next. The admin browser spec and tenant-isolation integration tests
+      // exercise the surrounding admin, REST and GraphQL request boundaries.
+      "files": [
+        "apps/web/src/app/(payload)/admin/\\[\\[...segments\\]\\]/{not-found,page}.tsx",
+        "apps/web/src/app/(payload)/admin/importMap.js",
+        "apps/web/src/app/(payload)/api/{\\[...slug\\],graphql}/route.ts",
+        "apps/web/src/app/(payload)/layout.tsx"
+      ],
+      "rules": { "coverage-gaps": "off" }
+    },
+    {
+      // Payload owns the playground handler and sends live-preview events
+      // from its admin iframe. These two adapters are invoked through those
+      // external entry points. The host and draft logic have separate tests.
+      "files": [
+        "apps/web/src/app/(payload)/api/graphql-playground/route.ts",
+        "apps/web/src/components/cms/RefreshRouteOnSave.tsx"
+      ],
+      "rules": { "coverage-gaps": "off" }
+    },
+    {
+      // These vendored UI primitives are exercised through the rendered
+      // verification, navigation, content and places workflows in Playwright.
+      // Keep the exception limited to these named wrappers.
+      "files": [
+        "apps/web/src/components/ui/badge-variants.ts",
+        "apps/web/src/components/ui/{badge,card,dropdown-menu,field,input-group,input,select,spinner,table,toast}.tsx"
+      ],
+      "rules": { "coverage-gaps": "off" }
+    },
+    {
+      // The CI integration job invokes migrations through the Payload CLI
+      // before running tests against the migrated database. The test files do
+      // not import the migration registry or the individual migration steps.
+      "files": [
+        "apps/web/src/migrations/{20260604_000000_baseline,20260908_000000_optional_place_summary,20261018_000000_operator_tenancy,index}.ts"
+      ],
+      "rules": { "coverage-gaps": "off" }
     }
   ],
   "duplicates": {
