@@ -98,13 +98,9 @@
       "rules": { "coverage-gaps": "off" }
     },
     {
-      // Payload owns the playground handler and sends live-preview events
-      // from its admin iframe. These two adapters are invoked through those
-      // external entry points. The host and draft logic have separate tests.
-      "files": [
-        "apps/web/src/app/(payload)/api/graphql-playground/route.ts",
-        "apps/web/src/components/cms/RefreshRouteOnSave.tsx"
-      ],
+      // Payload sends live-preview events from its admin iframe. This
+      // adapter subscribes to those browser events in Next.js draft mode.
+      "files": ["apps/web/src/components/cms/RefreshRouteOnSave.tsx"],
       "rules": { "coverage-gaps": "off" }
     },
     {
