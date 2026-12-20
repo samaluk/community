@@ -1,0 +1,20 @@
+min_version = "2026.12.8"
+
+[settings]
+experimental = true
+
+[daemons.postgres]
+main_checkout = true
+runtime = "docker"
+image = "imresamu/postgis:17-3.5"
+port = 5433
+container_port = 5432
+proxy = false
+env = { POSTGRES_PASSWORD = "postgres" }
+volumes = ["community-mise-pg17:/var/lib/postgresql/data"]
+ready_cmd = "{{ runtime }} exec {{ container }} pg_isready -h 127.0.0.1 -U postgres"
+
+[tasks.db]
+description = "Prepare this checkout's databases and optionally run a local web script"
+daemons = ["postgres"]
+run = "bash scripts/worktree-db.sh"

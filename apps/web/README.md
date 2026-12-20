@@ -93,6 +93,27 @@ Postgres 17 + PostGIS on port **5433** (avoids clashing with a local Postgres on
 
 Volumes initialized before the Community rename retain their original database names. Recreate a disposable local volume or rename the existing databases to `community` and `community_test` before starting the app.
 
+### Shared Postgres for Git worktrees
+
+With Docker and mise 2026.12.8 or newer, you can opt into one PostGIS container for all linked worktrees. The main checkout must also have this profile. Trust the repository and its `mise.postgres.toml` in both checkouts. Keep pulling the usual Development env for the other settings.
+
+Compose and mise both need `127.0.0.1:5433`. If switching, stop your Compose service first (`docker compose stop postgres` in `apps/web`). The mise container starts with a separate Docker volume, `community-mise-pg17`. It neither imports nor deletes Compose data.
+
+From the repository root in each checkout, use the task for **every** local database command:
+
+```sh
+mise -E postgres run db             # start and provision only
+mise -E postgres run db migrate
+mise -E postgres run db dev
+mise -E postgres run db test:int
+```
+
+The task also accepts `migrate:test` and `build`. It creates missing databases and enables PostGIS in each. The main pair is `community` and `community_test`. Linked pairs add a hash of the checkout path before the optional `_test` suffix. Switching branches retains data. Moving a checkout selects a new pair, and removing it leaves the old databases on disk.
+
+Only the selected command receives the checkout’s `POSTGRES_URL` and `TEST_POSTGRES_URL`, overriding pulled values. Plain pnpm commands and Git hooks still use their normal environment. **Do not run `seed:dev-from-prod` against this daemon.** It resets the database named in `.env.local`, which may be the main checkout’s database.
+
+`mise -E postgres daemons stop postgres` stops the shared server for everyone. The volume persists across restarts.
+
 ### Seed local data from production
 
 ```sh
