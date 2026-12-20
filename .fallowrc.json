@@ -8,10 +8,7 @@
   ],
   "ignorePatterns": [
     "**/payload-types.ts",
-    "**/payload-generated-schema.ts",
-    "apps/web/playwright-report/**",
-    "apps/web/test-results/**",
-    "scripts/**"
+    "**/payload-generated-schema.ts"
   ],
   "ignoreExports": [
     {

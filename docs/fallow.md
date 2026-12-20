@@ -155,9 +155,9 @@ pnpm fallow fix --yes
 - Payload config remains an explicit runtime entry. The local database URL
   resolver is a support entry because a developer shell script invokes it.
   Fallow discovers the fixture seeder through its Playwright setup import.
-  Generated Payload files and build/test output are excluded; migrations
-  are dynamically loaded. E2E source stays in the graph so its helper imports
-  and framework integrations count as used.
+  Fallow explicitly excludes generated Payload files and picks up Playwright's
+  report and test output exclusions from `apps/web/.gitignore`. It loads
+  migrations dynamically and analyzes E2E source with its helper imports.
 - E2E assertion workflows have a documented local CRAP exemption because unit
   coverage does not instrument Playwright. Cyclomatic and cognitive checks
   still apply. Production code and E2E helpers retain normal health thresholds.
