@@ -57,6 +57,8 @@
     {
       // frontend and instant-nav specs exercise the rendered lists, filters,
       // detail shells and keyboard navigation through the running application.
+      // The frontend spec also verifies Leaflet's zoom control appears in the
+      // default Places view with map tile requests blocked.
       // offline also checks location persistence across a reload.
       "files": [
         "apps/web/src/app/(frontend)/articles/ArticlesCategoryFilter.tsx",
@@ -87,8 +89,8 @@
     },
     {
       // Payload calls the admin view and loads its generated import map through
-      // Next. The admin browser spec and tenant-isolation integration tests
-      // exercise the surrounding admin, REST and GraphQL request boundaries.
+      // Next. The admin browser spec exercises edit views and the unknown URL
+      // fallback. Tenant-isolation tests cover REST and GraphQL requests.
       "files": [
         "apps/web/src/app/(payload)/admin/\\[\\[...segments\\]\\]/{not-found,page}.tsx",
         "apps/web/src/app/(payload)/admin/importMap.js",
