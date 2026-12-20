@@ -6,13 +6,13 @@ experimental = true
 [daemons.postgres]
 main_checkout = true
 runtime = "docker"
-image = "imresamu/postgis:17-3.5"
+image = "kartoza/postgis:19-3.7"
 port = 5433
 container_port = 5432
 proxy = false
-env = { POSTGRES_PASSWORD = "postgres" }
-volumes = ["community-mise-pg17:/var/lib/postgresql/data"]
-ready_cmd = "{{ runtime }} exec {{ container }} pg_isready -h 127.0.0.1 -U postgres"
+env = { POSTGRES_USER = "postgres", POSTGRES_PASS = "community-mise" }
+volumes = ["community-mise-pg19:/var/lib/postgresql"]
+ready_cmd = "{{ runtime }} exec {{ container }} test -f /tmp/postgres-ready"
 
 [tasks.db]
 description = "Prepare this checkout's databases and optionally run a local web script"

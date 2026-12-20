@@ -95,9 +95,9 @@ Volumes initialized before the Community rename retain their original database n
 
 ### Shared Postgres for Git worktrees
 
-With Docker and mise 2026.12.8 or newer, you can opt into one PostGIS container for all linked worktrees. The main checkout must also have this profile. Trust the repository and its `mise.postgres.toml` in both checkouts. Keep pulling the usual Development env for the other settings.
+With Docker and mise 2026.12.8 or newer, you can opt into one PostgreSQL 19 / PostGIS 3.7 container for all linked worktrees. The image supports ARM64 and AMD64 natively. The main checkout must also have this profile. Trust the repository and its `mise.postgres.toml` in both checkouts. Keep pulling the usual Development env for the other settings.
 
-Compose and mise both need `127.0.0.1:5433`. If switching, stop your Compose service first (`docker compose stop postgres` in `apps/web`). The mise container starts with a separate Docker volume, `community-mise-pg17`. It neither imports nor deletes Compose data.
+Compose and mise both need `127.0.0.1:5433`. If switching, stop your Compose service first (`docker compose stop postgres` in `apps/web`). The mise container uses a fresh `community-mise-pg19` volume mounted at `/var/lib/postgresql`. Compose and any previous mise PostgreSQL 17 volumes remain untouched. To carry data forward, use a logical dump and restore. Never mount a PostgreSQL 17 data directory into PostgreSQL 19.
 
 From the repository root in each checkout, use the task for **every** local database command:
 
@@ -110,7 +110,7 @@ mise -E postgres run db test:int
 
 The task also accepts `migrate:test` and `build`. It creates missing databases and enables PostGIS in each. The main pair is `community` and `community_test`. Linked pairs add a hash of the checkout path before the optional `_test` suffix. Switching branches retains data. Moving a checkout selects a new pair, and removing it leaves the old databases on disk.
 
-Only the selected command receives the checkout’s `POSTGRES_URL` and `TEST_POSTGRES_URL`, overriding pulled values. Plain pnpm commands and Git hooks still use their normal environment. **Do not run `seed:dev-from-prod` against this daemon.** It resets the database named in `.env.local`, which may be the main checkout’s database.
+Only the selected command receives the checkout’s `POSTGRES_URL` and `TEST_POSTGRES_URL`, overriding pulled values. The daemon uses a different local password so ordinary Compose URLs cannot connect. Plain pnpm commands and Git hooks still use their normal environment. Keep the mise password out of pulled env files. **Do not run `seed:dev-from-prod` against this daemon.** It resets the database named in `.env.local`, which may be the main checkout’s database.
 
 `mise -E postgres daemons stop postgres` stops the shared server for everyone. The volume persists across restarts.
 

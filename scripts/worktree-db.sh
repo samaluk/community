@@ -20,14 +20,14 @@ if [[ "$(git rev-parse --absolute-git-dir)" != "$(git rev-parse --path-format=ab
 fi
 
 # Never provision an unrelated server (including Compose) occupying this port.
-container=$(docker ps -q --filter volume=community-mise-pg17)
+container=$(docker ps -q --filter volume=community-mise-pg19)
 if [[ -z "$container" || "$(docker port "$container" 5432)" != "127.0.0.1:5433" ]]; then
   echo "Expected the mise Postgres container on 127.0.0.1:5433." >&2
   exit 1
 fi
 
 for name in "$database" "${database}_test"; do
-  docker exec -i "$container" psql -Xq -U postgres -v ON_ERROR_STOP=1 -v db="$name" <<'SQL'
+  docker exec -i -u postgres "$container" psql -Xq -U postgres -v ON_ERROR_STOP=1 -v db="$name" <<'SQL'
 SELECT pg_advisory_lock(hashtext(:'db')) \g /dev/null
 SELECT format('CREATE DATABASE %I', :'db')
 WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = :'db') \gexec
@@ -39,7 +39,7 @@ done
 
 echo "Prepared $database and ${database}_test"
 if [[ -n "${1:-}" ]]; then
-  export POSTGRES_URL="postgres://postgres:postgres@127.0.0.1:5433/$database"
+  export POSTGRES_URL="postgres://postgres:community-mise@127.0.0.1:5433/$database"
   export TEST_POSTGRES_URL="${POSTGRES_URL}_test"
   exec pnpm --dir apps/web run "$1"
 fi
