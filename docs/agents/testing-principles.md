@@ -50,9 +50,12 @@ Existing violations are grandfathered, not permission for new ones:
 - Rules with an `allow` option use exact per-file counts in the testing config.
   Reduce or remove the allowance when fixing an existing violation; stale counts
   fail lint. The installed version also supports this for `no-unsignaled-poll`.
-- `no-flake-masking` only counts timeout increases in its allowlist. The
-  existing CI-only Playwright retry setting has a single-line directive to keep
-  E2E behavior unchanged during the lint upgrade; remove it with the retries.
+- `no-flake-masking` counts timeout settings in its allowlist. Playwright's
+  `globalTimeout` caps the entire E2E run at three minutes. Playwright otherwise
+  has no suite-wide limit. The legacy HTML integration test uses `test.each`
+  because Landmines 0.5 recognizes `test` from `vite-plus/test` and can enforce
+  the exact count for its existing database timeout. The CI-only Playwright
+  retries have a single-line directive to remove when the retries are removed.
 - `no-test-doubles` has no allowlist option. Its existing violations use narrow
   `oxlint-disable-next-line` directives with `TODO(landmines)` notes. Remove the
   directive when replacing the test double; do not extend it to new code.

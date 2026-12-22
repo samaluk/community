@@ -19,6 +19,7 @@
       "error",
       {
         "allow": {
+          "apps/web/playwright.config.ts": 1,
           "apps/web/tests/int/legacyVersionHtml.int.spec.ts": 1
         }
       }
