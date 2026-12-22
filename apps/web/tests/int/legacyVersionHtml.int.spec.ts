@@ -2,14 +2,14 @@ import { randomUUID } from 'node:crypto'
 
 import { postgresAdapter, sql } from '@payloadcms/db-postgres'
 import { buildConfig, getPayload } from 'payload'
-import { expect, it } from 'vite-plus/test'
+import { expect, test } from 'vite-plus/test'
 
 import {
   legacyVersionHtmlCollections,
   preserveLegacyVersionHtml,
 } from '@/lib/preserveLegacyVersionHtml'
 
-it.each([
+test.each([
   { collections: legacyVersionHtmlCollections },
   ...legacyVersionHtmlCollections.map((collection) => ({ collections: [collection] })),
   { collections: [] },
