@@ -83,7 +83,7 @@
     "tailwindcss": "4.3.5",
     "tsx": "4.23.16",
     "typescript": "7.1.2",
-    "vercel": "69.6.1",
+    "vercel": "69.7.0",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
