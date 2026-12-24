@@ -4,7 +4,7 @@ idiomatic_version_file_disable_files = []
 
 [tools]
 hk = "2.18.0"
-pitchfork = "2.40.0"
+pitchfork = "2.41.0"
 
 [tasks.setup-hooks]
 description = "Install this repository's hk Git hooks"
