@@ -20,9 +20,9 @@ const verifyRateLimiter = createFixedWindowRateLimiter({
 
 const getClientKey = async () => {
   const headerList = await headers()
-  const forwardedFor = headerList.get('x-forwarded-for')?.split(',')[0]?.trim()
+  const [forwardedFor = ''] = (headerList.get('x-forwarded-for') ?? '').split(',', 1)
 
-  return forwardedFor || headerList.get('x-real-ip') || 'unknown'
+  return forwardedFor.trim() || headerList.get('x-real-ip') || 'unknown'
 }
 
 export const POST = async (request: Request) => {

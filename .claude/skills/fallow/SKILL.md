@@ -4,11 +4,11 @@ description: Keep TypeScript and JavaScript codebases clean without reading ever
 license: MIT
 compatibility: Requires a shell and the fallow CLI, from the fallow npm package (Node.js 22 or later) or a fallow binary on PATH.
 ---
-<!-- fallow:agent-install v1 skill=stub version=3.59.1 -->
+<!-- fallow:agent-install v1 skill=stub version=4.0.0 sha256=9140728bf90692e690bccfd4eb828f032618a05c3fc463a828f7b6e83db13081 -->
 
 # Fallow
 
-This pointer skill was written by `fallow agent install`. The complete, version-matched skill ships inside the installed npm package:
+This pointer skill was written by `fallow setup agent install`. The complete, version-matched skill ships inside the installed npm package:
 
 - `node_modules/fallow/skills/fallow/SKILL.md` (start here)
 - `node_modules/fallow/skills/fallow/references/` (CLI reference, MCP tools, patterns, gotchas)
@@ -25,16 +25,16 @@ Read that `SKILL.md` before running fallow. Resolve current flags from `fallow -
 | delete an "unused" dependency | `fallow dead-code --trace-dependency <name>` |
 | migrate a dependency | `fallow trace --dependency <name> --sites` (Counts each imported name, follows one hop through project wrappers, and counts each use that it cannot resolve.) |
 | commit or open a PR | `fallow audit --base <ref>` |
-| read a diff before approving it | `fallow review --base <ref> --brief` (orientation, never gates: deterministic and always exit 0, unlike the audit row) |
+| read a diff before approving it | `fallow audit --base <ref> --brief` (orientation, never gates: deterministic and always exit 0, unlike the audit row) |
 | prioritize refactoring | `fallow health --hotspots --targets` |
 | ask who owns code | `fallow health --ownership` |
 | check untested-but-reachable code | `fallow health --coverage-gaps` |
-| run only the tests a change affects | `fallow list --affected-tests --base <ref>` (Advisory: stdout lists every test file when the diff needs a full run. Keep the full suite in CI.) |
+| run only the tests a change affects | `fallow project info --affected-tests --base <ref>` (Advisory: stdout lists every test file when the diff needs a full run. Keep the full suite in CI.) |
 | improve or check the tests of a change | `fallow mutation --plan --base <ref>` (The plan runs no code. Without `--plan`, the command runs the project tests against each mutant, so ask the user first.) |
-| consolidate duplication | `fallow dupes --trace dup:<fingerprint>` |
+| consolidate duplication | `fallow duplication --trace dup:<fingerprint>` |
 | find feature flags | `fallow flags` |
 | check which architecture rules apply to a file before changing it | `fallow guard <files>` |
 | check import cycles, boundaries and policy rules after changing code | `fallow architecture` |
 | surface security candidates | `fallow security` |
-| understand a finding | `fallow explain <issue-type>` |
+| understand a finding | `fallow explain <rule>` |
 | scope a monorepo | `--workspace <glob> / --changed-workspaces <ref>` (global flags, prefix any command) |

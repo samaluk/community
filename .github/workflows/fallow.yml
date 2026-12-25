@@ -62,7 +62,7 @@ jobs:
 
       - name: Check Fallow agent installation
         run: |
-          pnpm exec fallow agent status --format json --quiet > "$RUNNER_TEMP/fallow-agent-status.json"
+          pnpm exec fallow setup agent status --format json --quiet > "$RUNNER_TEMP/fallow-agent-status.json"
           cat "$RUNNER_TEMP/fallow-agent-status.json"
           jq -e '
             . as $status |
@@ -122,9 +122,8 @@ jobs:
         with:
           command: audit
           gate: new-only
-          # Explicit true is required for the Action to forward the override.
           type-aware: true
-          type-aware-require: best-effort
+          args: --type-aware-require best-effort
           coverage: coverage/coverage-final.json
           coverage-root: ${{ needs.test.outputs.coverage-root }}
           comment: true
