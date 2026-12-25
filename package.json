@@ -51,8 +51,8 @@
   "devDependencies": {
     "@interfere/landmines": "0.5.0",
     "@shadcn/lint": "0.2.5",
-    "fallow": "3.59.1",
-    "fallow-type-aware": "3.59.1",
+    "fallow": "4.0.0",
+    "fallow-type-aware": "4.0.0",
     "oxlint-tailwindcss": "1.18.0",
     "react-doctor": "0.9.23",
     "vite-plus": "catalog:"
