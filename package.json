@@ -53,7 +53,7 @@
     "@shadcn/lint": "0.2.5",
     "fallow": "3.59.1",
     "fallow-type-aware": "3.59.1",
-    "oxlint-tailwindcss": "1.17.4",
+    "oxlint-tailwindcss": "1.18.0",
     "react-doctor": "0.9.23",
     "vite-plus": "catalog:"
   }
