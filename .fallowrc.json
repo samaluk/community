@@ -30,17 +30,30 @@
     ]
   },
   "rules": {
-    "private-type-leaks": "error",
-    "stale-suppressions": "error",
-    "require-suppression-reason": "error",
-    "coverage-gaps": "warn"
+    "private-type-leak": "error",
+    "stale-suppression": "error",
+    "missing-suppression-reason": "error",
+    "coverage-gaps": "warn",
+    // Preserve the blocking severities whose defaults changed in Fallow v4.
+    "code-duplication": "error",
+    "duplicate-export": "error",
+    "dynamic-segment-name-conflict": "error",
+    "high-cognitive-complexity": "error",
+    "high-crap-score": "error",
+    "high-cyclomatic-complexity": "error",
+    "misconfigured-dependency-override": "error",
+    "route-collision": "error",
+    "unresolved-catalog-reference": "error",
+    "unresolved-import": "error",
+    "unused-class-member": "error",
+    "unused-enum-member": "error"
   },
   "overrides": [
     {
       "files": ["apps/web/tests/e2e/**/*.spec.ts"],
       // Unit coverage does not instrument Playwright assertion workflows.
       // Keep their cyclomatic/cognitive checks without estimated CRAP penalties.
-      "rules": { "complexity-crap": "off" }
+      "rules": { "high-crap-score": "off" }
     },
     {
       // frontend, instant-nav, offline, and operator-isolation specs enter
@@ -126,8 +139,8 @@
       "rules": { "coverage-gaps": "off" }
     }
   ],
-  "duplicates": {
-    "mode": "semantic",
+  "duplication": {
+    "mode": "loose",
     "near": true,
     "minLines": 8,
     "minTokens": 60,
@@ -138,32 +151,41 @@
       // repeated blocks are upstream's own component patterns; extracting them
       // would diverge the vendored files from their source and make future
       // shadcn updates painful.
-      "dup:c9cb01a7:2",
-      "dup:7eb884a9:2",
-      "dup:46bc0ba8:5",
-      "dup:b262cab0:2",
-      "dup:454cae80:2",
-      "dup:6dd286fe:2",
-      "dup:c7d3125b:2",
-      "dup:f7c28f72:2",
+      "dup:5380dd8fc9cb01a7:2",
+      "dup:ffb0244d7eb884a9:2",
+      "dup:e8cce66f46bc0ba8:5",
+      "dup:b3171d2ab262cab0:2",
       // Next.js detail-route wiring: each route declares collection-specific
       // metadata exports and props for the already-shared PayloadDocDetail.
       // Keep these declarations next to their distinct document body renderers.
-      "dup:53b52e64:3",
-      "dup:df7d7378:2",
+      "dup:9292614e53b52e64:3",
+      "dup:40712b42df7d7378:2",
       // styles.css: the @theme token-mapping block and the :root value
       // definitions are two different concerns that happen to both be long
       // lists of custom properties.
-      "dup:d063a134:3",
-      "dup:884da9ef:2",
+      "dup:af04aedbd063a134:3",
+      "dup:9e4fb367884da9ef:2",
       // styles.css: hero-video scrim overlays; the desktop and mobile variants
       // differ intentionally in gradient angle and stop values.
-      "dup:f1c3dcc8:2"
+      "dup:e57c15dcf1c3dcc8:2"
     ],
     "ignore": [
       "apps/web/src/migrations/**",
-      "apps/web/src/app/(payload)/**"
-    ]
+      "apps/web/src/app/(payload)/**",
+      "**/*.test.*",
+      "**/*.spec.*",
+      "**/__tests__/**",
+      "**/__mocks__/**"
+    ],
+    "normalization": {
+      "ignoreStringValues": true,
+      "ignoreNumericValues": true,
+      "consistentIdentifiers": false
+    },
+    "ignoreSymlinks": false,
+    "tests": {
+      "ignore": false
+    }
   },
   "audit": {
     "gate": "all"

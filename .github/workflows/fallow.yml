@@ -62,7 +62,7 @@ jobs:
 
       - name: Check Fallow agent installation
         run: |
-          pnpm exec fallow agent status --format json --quiet > "$RUNNER_TEMP/fallow-agent-status.json"
+          pnpm exec fallow setup agent status --format json --quiet > "$RUNNER_TEMP/fallow-agent-status.json"
           cat "$RUNNER_TEMP/fallow-agent-status.json"
           jq -e '
             . as $status |
@@ -118,13 +118,12 @@ jobs:
       # The Action reads the pinned CLI version and provisions its semantic
       # companion. The full gate requires complete types; review is best-effort.
       - name: Fallow changed-code audit
-        uses: fallow-rs/fallow@24e8f4ba29795d510fa75364f3ed530817eb8e83 # v3.59.1
+        uses: fallow-rs/fallow@3378684aca41d3248103fc624ccf29ab9953df48 # v4.0.0
         with:
           command: audit
           gate: new-only
-          # Explicit true is required for the Action to forward the override.
           type-aware: true
-          type-aware-require: best-effort
+          args: --type-aware-require best-effort
           coverage: coverage/coverage-final.json
           coverage-root: ${{ needs.test.outputs.coverage-root }}
           comment: true

@@ -8,8 +8,9 @@ our complete type-aware gates require it. The Action provisions its own companio
 that does not satisfy local scripts or the separate full-gate job.
 The strict gate established in [issue #264](https://github.com/samaluk/community/issues/264)
 uses no baselines or regression allowances. The full gate blocks every remaining
-clone group, and `--fail-on-issues` also blocks warning-severity findings. Intentional
-duplication needs a documented, content-and-count-specific exception.
+clone group. `--fail-on-findings` promotes warnings according to each analysis's
+gate. Intentional duplication needs a documented, content-and-count-specific
+exception.
 
 ## Gates
 
@@ -33,17 +34,17 @@ empty its staged-hunk scope.
 The separate branch-relative audit retains the previous `--diff-stdin` check:
 the staged audit compares only with `HEAD` and can miss an unused dependency
 whose manifest declaration was added in an earlier branch commit. The old
-branch-relative check must remain mandatory alongside the native command.
-Audit exempts test-file complexity even with `gate: all`; standalone health
-with `--fail-on-issues` keeps those findings blocking, using the same thresholds
-and exclusions. During pre-commit, `hk` stashes unstaged work before all staged checks.
+branch-relative check must remain mandatory alongside the index-snapshot audit.
+The audit uses the default test-file complexity exemption. Standalone health
+with `--fail-on-findings` keeps those findings blocking on staged hunks, using
+the same thresholds and exclusions. During pre-commit, `hk` stashes unstaged
+work before all staged checks.
 Running the health script directly analyzes the current working tree scoped to
 staged hunks; run it through `hk run pre-commit` for index-only isolation.
 
-Fallow 3.52 links the checkout dependencies into native staged snapshots, but
-its package manifest reader rejects those links outside the snapshot. An
-install inside the staged worktree provides the Payload GraphQL peer metadata
-and complete type evidence. Complete
+Fallow's native staged audit reuses the checkout's installed dependencies.
+The frozen install matches the staged lockfile and provides the Payload
+GraphQL peer metadata and complete type evidence inside the snapshot. Complete
 type-aware analysis remains required for both projects, including the real
 `vite-plus/test/globals` types, alongside the unchanged real typecheck, branch audit,
 and staged health gates. Verify both staged and branch snapshots when upgrading;
@@ -56,9 +57,9 @@ and [package-backed skill pointers](https://fallow.tools/docs/integrations/agent
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm exec fallow agent install --harness codex --harness claude --without hooks --without mcp --dry-run
-pnpm exec fallow agent install --harness codex --harness claude --without hooks --without mcp
-pnpm exec fallow agent status --format json --quiet
+pnpm exec fallow setup agent install --harness codex --harness claude --without hooks --without mcp --dry-run
+pnpm exec fallow setup agent install --harness codex --harness claude --without hooks --without mcp
+pnpm exec fallow setup agent status --format json --quiet
 ```
 
 Commit the generated `AGENTS.md` guide, `CLAUDE.md` import, and the `fallow`
@@ -74,7 +75,7 @@ install a second hook manager or duplicate agent commit gate. Skip MCP changes
 because the existing `.mcp.json` already runs the local `pnpm exec fallow-mcp`.
 No shared configuration or another project's setup is required.
 
-The required full-gate job checks `agent status`, independently of the coverage
+The required full-gate job checks `setup agent status`, independently of the coverage
 producer and PR feedback job. Stale pointers block merging without preventing
 tests or new-only review feedback from running. Status is informational,
 so CI validates its JSON: all six committed guide/skill surfaces must be
@@ -88,20 +89,21 @@ Fallow upgrade, rerun the installer and commit its refreshed pointers.
 vp run test:coverage          # Generate coverage/coverage-final.json first
 vp run fallow:ci              # Alias of fallow:full, used by hooks and CI
 vp run fallow:full            # Changed-code audit, then combined full scan
-vp run fallow:staged          # Native index-snapshot audit; no coverage required
+vp run fallow:staged          # Index-snapshot audit with a frozen dependency install
 vp run fallow:staged:branch   # Retained branch-relative staged audit
 vp run fallow:health:staged   # Separate strict health check of staged hunks
-hk run pre-commit          # All staged gates, with unstaged changes stashed by hk
-vp run fallow:dead-code       # Strict standalone dead-code analysis
+hk run pre-commit            # All staged gates, with unstaged changes stashed by hk
+vp run fallow:dead-code       # Strict dead-code and architecture analyses
 vp run fallow:dupes           # Standalone duplication analysis
 vp run fallow:health          # Standalone coverage-aware health analysis
 ```
 
-The full gate uses Fallow's native combined command instead of running the
-three whole-project analyses separately:
+The full gate uses Fallow's combined command for the whole-project analyses.
+The audit takes `--coverage`. The combined run reads `FALLOW_COVERAGE`.
 
 ```bash
-fallow audit --coverage coverage/coverage-final.json && fallow --coverage coverage/coverage-final.json --fail-on-issues
+fallow audit --coverage coverage/coverage-final.json && \
+FALLOW_COVERAGE=coverage/coverage-final.json fallow --fail-on-findings
 ```
 
 Keep the audit: its changed-code verdict also covers duplication and styling.
@@ -113,20 +115,20 @@ replacement for this command's blocking output.
 Use the CLI directly for inspection and cleanup instead of adding script aliases:
 
 ```bash
-pnpm fallow config
-pnpm fallow config --resolved --for audit # Effective policy and its sources
+pnpm fallow config show
+pnpm fallow config show --resolved --for audit # Effective policy and its sources
 pnpm fallow doctor
-pnpm fallow type-aware status
-pnpm fallow list --entry-points
-pnpm fallow list --boundaries
-pnpm fallow recommend
-pnpm fallow recommend --root apps/web    # Inspect workspace-specific stack facts
-pnpm fallow dead-code --namespace-escapes # Find namespace imports that hide unused exports
+pnpm fallow setup type-aware status
+pnpm fallow project info --entry-points --plugins
+pnpm fallow project boundaries
+pnpm fallow setup recommend
+pnpm fallow setup recommend --root apps/web # Inspect workspace-specific stack facts
+pnpm fallow dead-code --only-rules namespace-escape
 pnpm fallow architecture                 # Cycles, boundaries, and policy violations
 pnpm fallow security                     # Advisory candidates, requiring review
-pnpm fallow suppressions
-pnpm fallow fix --dry-run                # Review before applying
-pnpm fallow fix --yes
+pnpm fallow project suppressions
+pnpm fallow fix --dry-run --format json > fallow-plan.json
+pnpm fallow fix --plan fallow-plan.json   # Apply the reviewed plan
 ```
 
 ## Configuration
@@ -146,7 +148,7 @@ pnpm fallow fix --yes
   explicitly uses `new-only` and best-effort types; the full gate remains strict.
 - Private type leaks, stale suppressions, and missing suppression reasons are
   errors. Coverage gaps use warning severity for exploratory analysis; the
-  strict full gate treats any reported warning as blocking too.
+  strict full gate also blocks those warnings.
 - Coverage gaps measure static imports from test files. Istanbul coverage
   supplies measured CRAP scores. Playwright reaches Next.js routes and their
   component trees over HTTP, and the Payload CLI loads the migration registry.
@@ -165,17 +167,20 @@ pnpm fallow fix --yes
   scripts and credits their plugins. It credits shadcn through the
   `shadcn/tailwind.css` import and Playwright through its imports.
 - The `pg_dump` binary exception covers the PostgreSQL client the baseline
-  migration script uses when it cannot use Docker. Keep the `unlisted-binaries`
+  migration script uses when it cannot use Docker. Keep the `unlisted-binary`
   rule enabled for every other command. The env pull scripts use the `vercel`
   binary from the web workspace's dev dependencies.
 - Vendored shadcn/Base UI primitive exports remain available. Reviewed clone
   exceptions cover upstream primitives, declarative detail-route wiring around
   the shared document component, and intentional stylesheet patterns. Their
   fingerprint and occurrence-count keys report changed content or counts again.
-  The 13 count-locked `duplicates.ignoredClones` entries are the mechanism for
-  accepting an intentional clone. Preserve their fingerprints and occurrence
-  counts; never replace them with baseline files or a saved baseline.
-- Duplication uses semantic mode, near detection, and an 8-line/60-token floor.
+  `duplication.ignoredClones` accepts intentional clones with 16-digit
+  fingerprints and exact occurrence counts. Verify source ranges and counts
+  before migrating a key. Drop keys with no reported clone group.
+- Duplication uses loose normalization with inconsistent renames allowed to
+  preserve the v3 semantic scan. The floor is 8 lines and 60 tokens, and near
+  matches are advisory. The scan retains the v3 file scope, including symlinks
+  and test support files outside the four original test exclusion patterns.
 - Ten repository-specific architecture zones enforce dependency direction and
   require every source file to belong to a zone, with explicit exemptions.
   Tests may import scripts for environment loading and fixture setup.
@@ -207,10 +212,10 @@ The official Action posts the sticky summary and inline review comments using
 the Action's render/post-review steps and the resulting feedback on each
 upgrade PR. A clean diff may have no inline findings to post.
 
-Local commands need only `--coverage`: the report already refers to the current
-checkout. Coverage stays explicit on covered gates so a missing report fails
-instead of silently falling back to estimated CRAP scores. Staged audits do
-not require a coverage file.
+Local coverage already refers to the current checkout. The covered gates name
+the input explicitly so a missing report fails. Staged audits can run without
+a coverage file. The PR Action passes `--type-aware-require best-effort` via
+`args`. The full gate uses the `complete` policy in `.fallowrc.json`.
 
 ## Reviewing Renovate updates
 
@@ -224,13 +229,14 @@ identify the upgrade range, without adding release-specific claims to this guide
    [configuration](https://fallow.tools/docs/configuration/overview/), and
    [CI integration](https://fallow.tools/docs/integrations/ci/) docs. Resolve
    commands and flags from the candidate CLI's `--help`, `schema`, and
-   `config-schema`; docs on the default branch can describe newer behavior.
+   `schema config`. Docs on the default branch can describe newer behavior.
 2. Keep the npm dependency, lockfile, semantic companion, and digest-pinned
    GitHub Action aligned. Install with the frozen lockfile and run `doctor`,
-   `config`, `type-aware status`, and `list --entry-points` / `list --plugins`.
-   Run `recommend` at the root and in the web workspace. Check detected facts
-   against the repository: its proposals can assume generic entry conventions
-   that do not fit a routed Next.js app. Preserve project-specific policy.
+   `config show`, `setup type-aware status`, and `project info --entry-points
+   --plugins`. Run `setup recommend` at the root and in the web workspace.
+   Check detected facts against the repository. Its proposals can assume generic
+   entry conventions that do not fit a routed Next.js app. Preserve
+   project-specific policy.
 3. Evaluate new rules, framework detection, type-aware evidence, architecture
    analysis, duplication handling, coverage support, CI feedback, and agent
    integration for concrete benefits here. Adopt supported improvements and

@@ -4,11 +4,11 @@ description: Set up or modernize code-quality tooling for JavaScript and TypeScr
 license: MIT
 compatibility: Requires a shell, Node.js 22 or later, and a package manager (npm, pnpm, Yarn, or Bun) to install the fallow npm package.
 ---
-<!-- fallow:agent-install v1 skill=stub version=3.59.1 -->
+<!-- fallow:agent-install v1 skill=stub version=4.0.0 sha256=c91c1e9d38b04d69206cd2872da7e411d785f489c12ce1d29b49fd9628fc24f0 -->
 
 # Fallow setup
 
-This pointer skill was written by `fallow agent install`. The complete, version-matched skill ships inside the installed npm package:
+This pointer skill was written by `fallow setup agent install`. The complete, version-matched skill ships inside the installed npm package:
 
 - `node_modules/fallow/skills/fallow-setup/SKILL.md` (start here)
 - `node_modules/fallow/skills/fallow-setup/references/` (tooling detection, configuration and install, CI gate)

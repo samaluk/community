@@ -6,25 +6,26 @@ import dotenv from 'dotenv'
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
+const hasProcessEnvValue = (name: string) => Boolean(process.env[name]?.trim())
+
 /** Vercel sensitive production vars pull as `=""` — treat those as unset. */
 const loadDotenvFileSkipEmpty = (file: string) => {
   const parsed = dotenv.parse(readFileSync(file))
   for (const [key, value] of Object.entries(parsed)) {
-    if (value.trim() !== '' && !process.env[key]?.trim()) {
+    if (value.trim() && !hasProcessEnvValue(key)) {
       process.env[key] = value
     }
   }
 }
 
 const applyBuildDefaults = () => {
-  if (!process.env.PAYLOAD_SECRET?.trim()) {
-    process.env.PAYLOAD_SECRET = 'development-secret'
+  const defaults = {
+    PAYLOAD_SECRET: 'development-secret',
+    PREVIEW_SECRET: 'development-preview-secret',
+    NEXT_PUBLIC_SERVER_URL: 'http://localhost:3000',
   }
-  if (!process.env.PREVIEW_SECRET?.trim()) {
-    process.env.PREVIEW_SECRET = 'development-preview-secret'
-  }
-  if (!process.env.NEXT_PUBLIC_SERVER_URL?.trim()) {
-    process.env.NEXT_PUBLIC_SERVER_URL = 'http://localhost:3000'
+  for (const [key, value] of Object.entries(defaults)) {
+    if (!hasProcessEnvValue(key)) process.env[key] = value
   }
 }
 
@@ -47,10 +48,9 @@ export const sanitizePulledEnvFile = (file: string) => {
   const sanitized = content
     .split('\n')
     .filter((line) => {
-      const match = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/.exec(line)
-      if (!match) return true
-      const value = match[2]?.trim()
-      return value !== '""' && value !== "''" && value !== ''
+      const assignment = /^[A-Za-z_][A-Za-z0-9_]*=(.*)$/.exec(line)
+      if (!assignment) return true
+      return !['""', "''", ''].includes(assignment[1]?.trim() ?? '')
     })
     .join('\n')
 
@@ -81,8 +81,6 @@ export const loadBuildEnv = () => {
 /** CI and docker-style environments inject the DB config instead of pulling a file. */
 const hasInjectedRuntimeEnv = () => Boolean(process.env.CI) || hasProcessEnvValue('POSTGRES_URL')
 
-const hasProcessEnvValue = (name: string) => Boolean(process.env[name]?.trim())
-
 /** Vitest / Playwright: `.env.local` locally; in CI use workflow-injected env. */
 export const loadTestEnv = () => {
   const localFile = path.join(appDir, '.env.local')
@@ -90,7 +88,7 @@ export const loadTestEnv = () => {
     loadDotenvFileSkipEmpty(localFile)
     return
   }
-  if (process.env.CI || process.env.POSTGRES_URL?.trim() || process.env.PAYLOAD_SECRET?.trim()) {
+  if (hasInjectedRuntimeEnv() || hasProcessEnvValue('PAYLOAD_SECRET')) {
     return
   }
   throw new Error(`Missing ${localFile}. Run: cd apps/web && pnpm env:pull`)
