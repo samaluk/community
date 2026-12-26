@@ -4,7 +4,7 @@ description: Keep TypeScript and JavaScript codebases clean without reading ever
 license: MIT
 compatibility: Requires a shell and the fallow CLI, from the fallow npm package (Node.js 22 or later) or a fallow binary on PATH.
 ---
-<!-- fallow:agent-install v1 skill=stub version=4.0.0 owners=codex sha256=9140728bf90692e690bccfd4eb828f032618a05c3fc463a828f7b6e83db13081 -->
+<!-- fallow:agent-install v1 skill=stub version=4.0.1 owners=codex sha256=9140728bf90692e690bccfd4eb828f032618a05c3fc463a828f7b6e83db13081 -->
 
 # Fallow
 
