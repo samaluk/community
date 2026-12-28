@@ -21,7 +21,7 @@
     "dev": "vp run @community/web#dev",
     "fallow": "fallow",
     "fallow:ci": "vp run fallow:full",
-    "fallow:dead-code": "fallow dead-code --fail-on-findings && fallow architecture --fail-on-findings",
+    "fallow:dead-code": "fallow --only-analyses dead-code,architecture --fail-on-findings",
     "fallow:dupes": "fallow duplication --fail-on-findings",
     "fallow:full": "fallow audit --coverage coverage/coverage-final.json && FALLOW_COVERAGE=coverage/coverage-final.json fallow --fail-on-findings",
     "fallow:health": "fallow health --coverage coverage/coverage-final.json --fail-on-findings",
@@ -51,8 +51,8 @@
   "devDependencies": {
     "@interfere/landmines": "0.5.0",
     "@shadcn/lint": "0.2.5",
-    "fallow": "4.0.1",
-    "fallow-type-aware": "4.0.1",
+    "fallow": "4.1.0",
+    "fallow-type-aware": "4.1.0",
     "oxlint-tailwindcss": "1.18.0",
     "react-doctor": "0.9.23",
     "vite-plus": "catalog:"

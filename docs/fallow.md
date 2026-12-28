@@ -93,7 +93,7 @@ vp run fallow:staged          # Index-snapshot audit with a frozen dependency in
 vp run fallow:staged:branch   # Retained branch-relative staged audit
 vp run fallow:health:staged   # Separate strict health check of staged hunks
 hk run pre-commit            # All staged gates, with unstaged changes stashed by hk
-vp run fallow:dead-code       # Strict dead-code and architecture analyses
+vp run fallow:dead-code       # Strict dead-code and architecture analyses in one pass
 vp run fallow:dupes           # Standalone duplication analysis
 vp run fallow:health          # Standalone coverage-aware health analysis
 ```
@@ -146,8 +146,9 @@ pnpm fallow fix --plan fallow-plan.json   # Apply the reviewed plan
   Next.js, `vp test`, and `tsc` use their ordinary project configs.
 - `audit.gate: all` blocks findings on changed code. The PR feedback job
   explicitly uses `new-only` and best-effort types; the full gate remains strict.
-- Private type leaks, stale suppressions, and missing suppression reasons are
-  errors. Coverage gaps use warning severity for exploratory analysis; the
+- Unused files are errors so both staged audits block unreachable source files.
+  Private type leaks, stale suppressions, and missing suppression reasons are
+  also errors. Coverage gaps use warning severity for exploratory analysis. The
   strict full gate also blocks those warnings.
 - Coverage gaps measure static imports from test files. Istanbul coverage
   supplies measured CRAP scores. Playwright reaches Next.js routes and their
