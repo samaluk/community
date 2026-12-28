@@ -1,17 +1,17 @@
 ---
 name: fallow
-description: Keep TypeScript and JavaScript codebases clean without reading every line. Catches changed-code PR risk, dead code, duplication, architecture rule violations, import cycles, complexity hotspots, styling drift, feature flags, and opt-in security candidates. Opt-in mutation testing reports the code changes that no test detects. Optional local similar-code discovery finds functions that may implement the same intent despite different syntax. Runtime coverage can merge production execution data. Use when asked to audit PR risk, find unused code or dependencies, compare semantically similar functions, detect duplicates, inspect architecture boundaries, merge runtime coverage, improve or check the tests of a change, auto-fix supported issues, send feedback or a feature request to the Fallow maintainers with fallow feedback, or run fallow.
+description: Analyze TypeScript and JavaScript codebases for changed-code PR risk, dead code, duplication, architecture boundaries, import cycles, complexity hotspots, styling drift, feature flags, opt-in security candidates, opt-in mutation testing, optional local similar-code discovery, and runtime coverage. Use when asked to audit PR risk, find unused code or dependencies, compare semantically similar functions, detect duplicates, inspect boundaries, merge runtime coverage, check tests of a change, auto-fix supported issues, send feedback with fallow feedback, or run fallow.
 license: MIT
 compatibility: Requires a shell and the fallow CLI, from the fallow npm package (Node.js 22 or later) or a fallow binary on PATH.
 ---
-<!-- fallow:agent-install v1 skill=stub version=4.0.1 sha256=9140728bf90692e690bccfd4eb828f032618a05c3fc463a828f7b6e83db13081 -->
+<!-- fallow:agent-install v1 skill=stub version=4.1.0 sha256=edce8bab287beab4e796cf471bcf6a8257afe759670dcbd9df8716728e493559 -->
 
 # Fallow
 
 This pointer skill was written by `fallow setup agent install`. The complete, version-matched skill ships inside the installed npm package:
 
 - `node_modules/fallow/skills/fallow/SKILL.md` (start here)
-- `node_modules/fallow/skills/fallow/references/` (CLI reference, MCP tools, patterns, gotchas)
+- `node_modules/fallow/skills/fallow/references/` (CLI reference, workflows, MCP tools, patterns, gotchas)
 
 Read that `SKILL.md` before running fallow. Resolve current flags from `fallow --help` and `fallow <command> --help`, never from memory.
 
