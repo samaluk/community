@@ -62,8 +62,9 @@ pnpm exec fallow setup agent install --harness codex --harness claude --without 
 pnpm exec fallow setup agent status --format json --quiet
 ```
 
-Commit the generated `AGENTS.md` guide, `CLAUDE.md` import, and the `fallow`
-and `fallow-setup` pointers under `.agents/skills/` and `.claude/skills/`.
+Commit the generated `AGENTS.md` guide and the `fallow` and `fallow-setup`
+pointers under `.agents/skills/` and `.claude/skills/`. Delete the `CLAUDE.md`
+import that the installer creates: Claude Code reads `AGENTS.md` directly.
 They read the version-matched instructions in `node_modules/fallow/skills/`
 instead of vendoring copies. The skill contains the task map, also available
 through `fallow schema` under `task_matrix`. Install dependencies before running the installer
