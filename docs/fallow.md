@@ -79,7 +79,7 @@ No shared configuration or another project's setup is required.
 The required full-gate job checks `setup agent status`, independently of the coverage
 producer and PR feedback job. Stale pointers block merging without preventing
 tests or new-only review feedback from running. Status is informational,
-so CI validates its JSON: all six committed guide/skill surfaces must be
+so CI validates its JSON: all five committed guide/skill surfaces must be
 `installed`, and no surface may be `stale`. Absent optional hooks/MCP surfaces
 and the existing unmanaged MCP registration are intentional. After every
 Fallow upgrade, rerun the installer and commit its refreshed pointers.
