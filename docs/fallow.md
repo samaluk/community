@@ -62,8 +62,9 @@ pnpm exec fallow setup agent install --harness codex --harness claude --without 
 pnpm exec fallow setup agent status --format json --quiet
 ```
 
-Commit the generated `AGENTS.md` guide, `CLAUDE.md` import, and the `fallow`
-and `fallow-setup` pointers under `.agents/skills/` and `.claude/skills/`.
+Commit the generated `AGENTS.md` guide and the `fallow` and `fallow-setup`
+pointers under `.agents/skills/` and `.claude/skills/`. Delete the `CLAUDE.md`
+import that the installer creates: Claude Code reads `AGENTS.md` directly.
 They read the version-matched instructions in `node_modules/fallow/skills/`
 instead of vendoring copies. The skill contains the task map, also available
 through `fallow schema` under `task_matrix`. Install dependencies before running the installer
@@ -78,7 +79,7 @@ No shared configuration or another project's setup is required.
 The required full-gate job checks `setup agent status`, independently of the coverage
 producer and PR feedback job. Stale pointers block merging without preventing
 tests or new-only review feedback from running. Status is informational,
-so CI validates its JSON: all six committed guide/skill surfaces must be
+so CI validates its JSON: all five committed guide/skill surfaces must be
 `installed`, and no surface may be `stale`. Absent optional hooks/MCP surfaces
 and the existing unmanaged MCP registration are intentional. After every
 Fallow upgrade, rerun the installer and commit its refreshed pointers.

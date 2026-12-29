@@ -69,7 +69,7 @@ jobs:
             .kind == "agent-status" and
             all(.surfaces[]; .state != "stale") and
             all([
-              "AGENTS.md", "CLAUDE.md",
+              "AGENTS.md",
               ".agents/skills/fallow", ".agents/skills/fallow-setup",
               ".claude/skills/fallow", ".claude/skills/fallow-setup"
             ][]; . as $path |
